@@ -69,3 +69,10 @@ Never leave more than 3 s without a sound cue, but keep cues under the voice (vo
 - A thin blue progress bar at the top fills to the end (turn off with `"progress_bar": false`).
 - Captions: blue key terms sit on a soft blue highlight box and pop (scale punch); orange accent words pop and shake.
 - Pill numbers are always English digits (1, 2, 3); `pill()` converts Bangla digits automatically. A teaser pill uses "!".
+
+## Language mix (owner's rule, 2026-12-19)
+
+- English trading words stay in English letters in the script and captions: Stop Loss, Lot, Revenge Trade, Risk, Profit, Chart, Support, Resistance, Breakout, FOMO. Write the rest in Bangla script.
+- A little Banglish/English talk is fine where people really say it ("bro", "simple", "one rule", "full account gone"), at most 1-2 short phrases a video.
+- In `make_spec`, keep each English word as its own token (e.g. "Stop", "Loss"), so the renderer draws it with the Latin font. Never join Bangla and English in one token.
+- For the voice, write English terms in English too; v4 reads them naturally inside Bangla.

@@ -341,18 +341,22 @@ class Captions:
     def __init__(self, chunks):
         self.chunks = []
         size = 70
-        space = font(FB, size).getlength(" ")
+        space = font(FB, size).getlength(" ")  # same gap for Bangla and English words
         maxw = 900
         for ci, ch in enumerate(chunks):
             toks = []
             for tk in ch["tokens"]:
                 st = tk.get("style")
+                # English words stay in English letters (owner's rule): ASCII tokens use the Latin fonts,
+                # Bangla tokens the Bangla fonts. A token is one word, so scripts never mix in one sprite.
+                lat = tk["text"].isascii()
                 if st == "accent":
-                    spr = tsprite(tk["text"], FSB, size + 2, ACC, shear=0.22)
+                    spr = (tsprite(tk["text"], "/usr/share/fonts/truetype/noto/NotoSerif-BoldItalic.ttf", size - 4, ACC)
+                           if lat else tsprite(tk["text"], FSB, size + 2, ACC, shear=0.22))
                 elif st == "blue":
-                    spr = hl_sprite(tsprite(tk["text"], FB, size, BLUE))
+                    spr = hl_sprite(tsprite(tk["text"], FEB if lat else FB, size - 6 if lat else size, BLUE))
                 else:
-                    spr = tsprite(tk["text"], FB, size, INK)
+                    spr = tsprite(tk["text"], FEB if lat else FB, size - 6 if lat else size, INK)
                 toks.append({"t": tk["t"], "spr": spr, "style": st, "w": spr.width - 20 + (14 if st == "accent" else 0)})
             lines, cur, cw = [], [], 0
             for tk in toks:
