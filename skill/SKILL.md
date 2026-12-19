@@ -1,0 +1,66 @@
+---
+name: trading-reel-video
+description: Make a 30-40 s vertical (1080x1920) Bangla trading-education reel in the owner's approved "clean light UI" style, with their talking anime character, blur-in Bangla captions with an English line, white UI cards (charts, checklists, comment box) and code-made sound. Use whenever the owner asks for a trading video, reel or short ("trading vdo banao", "aj er video", "notun reel"), for Instagram Reels or YouTube Shorts.
+---
+
+# Trading reel video
+
+This skill makes one finished MP4 per call, in the exact style the owner approved on 2026-12-17. Everything on screen is drawn by code (PIL + numpy + ffmpeg); ElevenLabs makes only the voice. Talk to the owner in Banglish (Bangla in Latin letters), short and concrete.
+
+Read `references/curiosity_playbook.md` before writing any script or voice prompt: every video must use a curiosity hook, open loops and voice tags. Read `references/style_guide.md` before writing a scene. It holds the look the owner chose, taken from their reference reel. Learn the style only; never copy another creator's text, character or video.
+
+## Fixed decisions
+
+| Item | Value |
+|---|---|
+| Voice | ElevenLabs `B1MU7mrudiFRZQD7UoCS` (Neel), model `eleven_v4`, `generations_count` 1 |
+| Language | Bangla voice and caption, English line under each caption group |
+| Length | 30-40 s, 70-90 spoken words |
+| Character | The owner's anime boy, `assets/avatar_src.jpg`, configured in `assets/avatar.json`. The mouth is drawn by code (the image has none), so he talks, blinks and nods |
+| Platforms | Instagram Reels, YouTube Shorts and TikTok, posted through Buffer (YouTube: 1 post a day) |
+| Topics | Beginner education, trading psychology, market news/recap, myths & mistakes |
+
+## Content rules (never break)
+
+- No "guaranteed profit", "sureshot", "100%" or income promises.
+- No buy/sell signal for a real coin or stock. Teach the idea with a neutral example (৳100 buy, ৳95 stop).
+- "Not financial advice" + "শুধু শিক্ষার জন্য" on the last scene of every video.
+- News videos show the source and date on screen.
+- Never use another creator's character, voice, text or clips.
+
+## Steps
+
+1. **Setup (once per container):** `bash scripts/setup.sh`. It installs Bangla fonts and checks Pillow raqm and ffmpeg.
+2. **Topic and script:** pick a topic from the owner's request or that day's research. Write 70-90 Bangla words: a hook with a number or a mistake in the first line, one idea, one simple example, one rule, then a comment CTA ("কমেন্টে লিখুন হ্যাঁ অথবা না"). Write one English line per caption group (3-7 words a group).
+3. **Credits:** call `account_get_usage`. Free plan = 10,000 credits a month, and a 33 s video costs about 430.
+4. **Voice:** call `creative_generate_speech` once (`model_id` eleven_v4, the voice above, `generations_count` 1), then poll `creative_get_flow_run_status` until it is complete. Never call generate again to retry: each call is charged. Download `generation_links[0].fallback_download_url` (or `download_url`) to `<work>/voice.mp3`. The status result has word timestamps in `media[0].words`: use them as the word times. They are better than whisper for Bangla.
+5. **Spec:** copy `examples/make_spec_stoploss.py` into the work folder and edit it:
+   - `words`: (text, start) from step 4, in your script's spelling.
+   - `groups`: (first_index, end_index, "English line").
+   - `BLUE_I`: the key-term word indices (blue bold). `ACC_I`: 1-2 emotional words a group (orange serif italic). Print the indices first and check them, because an off-by-one colours the wrong word.
+   - `scenes`: one scene per 3-6 s, names mapped to start/end seconds at the sentence boundaries.
+   - `beats`: the times when things pop (a number, a line, a check), taken from the word times.
+   - `cta`, `sfx`.
+   Run it to write `spec.json`.
+6. **Scenes:** `scripts/light_render.py` holds the building blocks and the stop-loss video's scenes (`hook`, `mistake`, `define`, `example`, `rule`, `survive`, `cta`). For a new topic, copy the file into the work folder (keep `render.py` and `sfx.py` importable: `sys.path.insert(0, "<skill>/scripts")`). Write new scene methods that use the blocks, and list them in `frame()`. Keep: the background, floaters, `Captions`, `put` blur-in, `avatar`/`bull_at` (the talking character), `pill`, `badge`, `card`, `chart_card`, the icons, the CTA comment box and the NFA badge.
+7. **Check by eye:** `ONLY_FRAMES=60,200,400,600,800,960 python3 light_render.py spec.json previews/` renders PNGs. Join them into one sheet and look at it before the full render. Common bugs: glyph boxes (a Latin font given Bangla text or "·"/"●"/"@", or a Bangla font given Latin text: use `FEB` for pure ASCII, `FB` for Bangla, and never mix scripts in one sprite), a card overlapping a big number, a floating icon covering a headline, a wrong word coloured.
+8. **Render:** `python3 light_render.py spec.json out/ 4` (about 1-3 minutes on 4 CPUs) writes `out/light_silent.mp4`.
+9. **Mix:** `python3 scripts/mix.py spec.json out/light_silent.mp4 out/final.mp4`. It adds a whoosh on every scene change plus the spec's sfx, then mixes at loudnorm -14 LUFS, AAC 192k.
+10. **Deliver:** send the MP4 to the owner (SendUserFile, display render), and say in 3-5 Banglish lines what each scene shows. If the owner is building an auto channel, add a line to the post log.
+
+## A new character
+
+If the owner gives a new picture: save it as `assets/avatar_src.jpg` (or point `avatar.json` `src` at it). Find the face box (square, hair to chin), the mouth centre, each eye's centre and size, and a skin colour sampled beside the mouth. Write them to `avatar.json`, then run `python3 scripts/calibrate_avatar.py assets/avatar.json check.png` and look at it: the mouth must sit on the face, and the blink patches must cover the eyes. Only use a picture the owner says is theirs (their own art, photo or logo).
+
+## Files
+
+- `scripts/light_render.py`: the renderer (blocks + the example scenes).
+- `scripts/render.py`: shared helpers (fonts, easing, clusters) that light_render imports.
+- `scripts/sfx.py`: code-made sounds (whoosh, impact, chime, click, pop, riser, tick, heartbeat, drop, ding, glitch, swoosh_up).
+- `scripts/mix.py`: sfx track + voice mix to the final MP4.
+- `scripts/calibrate_avatar.py`: checks an avatar config.
+- `scripts/setup.sh`: fonts and checks.
+- `assets/avatar_src.jpg`, `assets/avatar.json`: the owner's character.
+- `examples/make_spec_stoploss.py`: the spec of the approved first video.
+- `references/curiosity_playbook.md`: hook, open-loop and ElevenLabs voice-tag rules from the viral research.
+- `references/style_guide.md`: the visual rules.
