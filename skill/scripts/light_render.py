@@ -17,10 +17,15 @@ from PIL import Image, ImageDraw, ImageFilter
 
 from render import FB, FEI, W, H, FPS, clamp, clusters, ease_in_out, ease_out, ease_out_back, font
 
-FBR = "/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf"
-FSB = "/usr/share/fonts/truetype/noto/NotoSerifBengali-Regular.ttf"
-FEB = "/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf"
-FER = "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"
+# Fonts the owner chose on 2026-12-19: Anek Bangla (Bangla) + Montserrat (English), from assets/fonts.
+_FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
+FB = os.path.join(_FD, "AnekBangla-ExtraBold.ttf")         # Bangla bold (captions, headlines)
+FBR = os.path.join(_FD, "AnekBangla-SemiBold.ttf")         # Bangla body
+FSB = os.path.join(_FD, "Galada-Regular.ttf")              # Bangla accent (orange emotional words)
+FEB = os.path.join(_FD, "Montserrat-ExtraBold.ttf")        # English bold (pure ASCII only)
+FER = os.path.join(_FD, "Montserrat-SemiBold.ttf")         # English body
+FEBI = os.path.join(_FD, "Montserrat-ExtraBoldItalic.ttf")  # English accent
+FNUM = os.path.join(_FD, "Anton-Regular.ttf")              # big numbers and stamps
 
 INK = (28, 35, 51)
 BLUE = (44, 109, 176)
@@ -351,8 +356,8 @@ class Captions:
                 # Bangla tokens the Bangla fonts. A token is one word, so scripts never mix in one sprite.
                 lat = tk["text"].isascii()
                 if st == "accent":
-                    spr = (tsprite(tk["text"], "/usr/share/fonts/truetype/noto/NotoSerif-BoldItalic.ttf", size - 4, ACC)
-                           if lat else tsprite(tk["text"], FSB, size + 2, ACC, shear=0.22))
+                    spr = (tsprite(tk["text"], FEBI, size - 8, ACC)
+                           if lat else tsprite(tk["text"], FSB, size + 4, ACC))
                 elif st == "blue":
                     spr = hl_sprite(tsprite(tk["text"], FEB if lat else FB, size - 6 if lat else size, BLUE))
                 else:
