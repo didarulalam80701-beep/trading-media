@@ -46,6 +46,7 @@ Read `references/curiosity_playbook.md` before writing any script or voice promp
 7. **Check by eye:** `ONLY_FRAMES=60,200,400,600,800,960 python3 light_render.py spec.json previews/` renders PNGs. Join them into one sheet and look at it before the full render. Common bugs: glyph boxes (a Latin font given Bangla text or "·"/"●"/"@", or a Bangla font given Latin text: use `FEB` for pure ASCII, `FB` for Bangla, and never mix scripts in one sprite), a card overlapping a big number, a floating icon covering a headline, a wrong word coloured.
 8. **Render:** `python3 light_render.py spec.json out/ 4` (about 1-3 minutes on 4 CPUs) writes `out/light_silent.mp4`.
 9. **Mix:** `python3 scripts/mix.py spec.json out/light_silent.mp4 out/final.mp4`. It adds a whoosh on every scene change plus the spec's sfx, then mixes at loudnorm -14 LUFS, AAC 192k.
+9b. **Check:** go through `references/qa_checklist.md` item by item. Never upload a video that fails a check.
 10. **Deliver:** send the MP4 to the owner (SendUserFile, display render), and say in 3-5 Banglish lines what each scene shows. If the owner is building an auto channel, add a line to the post log.
 
 ## A new character
@@ -64,3 +65,4 @@ If the owner gives a new picture: save it as `assets/avatar_src.jpg` (or point `
 - `examples/make_spec_stoploss.py`: the spec of the approved first video.
 - `references/curiosity_playbook.md`: hook, open-loop and ElevenLabs voice-tag rules from the viral research.
 - `references/style_guide.md`: the visual rules.
+- `references/qa_checklist.md`: the checks every video must pass before upload.

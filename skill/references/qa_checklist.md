@@ -1,0 +1,32 @@
+# Check before upload (owner's rule: no mistakes go out)
+
+Do every check. If one fails, fix it and check again. Never upload a video that fails a check. If it cannot be fixed without a second voice generation, stop and tell the owner instead of uploading.
+
+## Script and facts
+- [ ] Spelling: every Bangla word is correct and the same spelling as in the voice script. English trading words are in English letters.
+- [ ] Facts are true and simple. A news video shows the source and date on screen.
+- [ ] No "guaranteed profit", "100%", "sureshot" or income promise. No buy/sell signal for a real coin or stock.
+- [ ] "Not financial advice" + "শুধু শিক্ষার জন্য" on the last scene.
+- [ ] The hook's promise is paid off in the video (if it says "3 mistakes", all 3 are shown).
+
+## Voice
+- [ ] Listen through the word timestamps: no missing sentence, no repeated line, no tag read out loud (like "pause" spoken as a word).
+- [ ] Voice length fits spec duration (voice end + about 1.5 s).
+
+## Picture (preview sheet of 8-12 frames across the whole video, looked at by eye)
+- [ ] No glyph boxes (□), no broken Bangla, no Bangla/English mixed in one sprite.
+- [ ] Nothing overlaps: card vs big number, avatar vs caption, stamp vs headline, floaters vs text.
+- [ ] The right words are blue/orange (print the indices; no off-by-one).
+- [ ] Pill numbers are English digits; numbers in the cards match the voice (amounts, counts).
+- [ ] Captions change in time with the voice (check 3 random words against their timestamps).
+- [ ] Main cards are the tall size (760) and the progress bar is at the top.
+
+## Final file
+- [ ] ffprobe: 1080x1920, 30 fps, h264 + aac, length 30-40 s, file under 100 MB.
+- [ ] Audio: voice clearly louder than the sfx; loudness near -14 LUFS; no silence gap at the start.
+- [ ] Watch at least the first 3 s, the reveal and the last 3 s frames.
+
+## Post
+- [ ] Caption: curiosity line, comment CTA, "Not financial advice. শুধু শিক্ষার জন্য।", trading-only hashtags, no typos.
+- [ ] Right channels and right time (11:00 = all 3; 19:00 = Instagram + TikTok only). YouTube title under 100 characters.
+- [ ] After posting, get_post each post: status must be sent/scheduled, not error. Report any error to the owner.
