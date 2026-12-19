@@ -285,8 +285,9 @@ def to_y(v, lo, hi, y0, y1):
     return y1 - (v - lo) / (hi - lo) * (y1 - y0)
 
 
-def chart_card(title, prices, k, lo, hi, lines=(), zone=None, grey_from=None, badge_txt=None, badge_col=GREEN):
-    w, h = 860, 560
+def chart_card(title, prices, k, lo, hi, lines=(), zone=None, grey_from=None, badge_txt=None, badge_col=GREEN, h=760):
+    """Main chart card. Default height 760 fills the space from the progress dots (~440) to the avatar (~1200)."""
+    w = 860
     c = card(w, h, 34)
     d = ImageDraw.Draw(c)
     tf = font(FEB, 34) if title.isascii() else font(FB, 34)

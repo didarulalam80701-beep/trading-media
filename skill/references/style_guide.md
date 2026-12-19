@@ -42,3 +42,7 @@ The owner picked this look from a reference reel. These are the style rules lear
 ## Sound
 
 - No music. Code-made sfx only: a whoosh on each scene change, impact on the hook, pop on a sticker, chime on the key number, click on typing. Each sits 10-17 dB under the voice. The final mix is at -14 LUFS.
+
+## Main card size (owner's request, 2026-12-19)
+
+The main card fills the middle of the screen: about 820-860 px wide and 760 px tall, centred at y 820, so it runs from just under the progress dots (~440) down to ~1200. `chart_card` defaults to h=760. Lists, locked rows and blurred mystery cards spread their rows over the full height (no big empty band at the bottom). The small talking avatar sits at about (870, 1235), overlapping the card's bottom-right corner; captions start at ~1390.
