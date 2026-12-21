@@ -8,6 +8,7 @@ Do every check. If one fails, fix it and check again. Never upload a video that 
 - [ ] No "guaranteed profit", "100%", "sureshot" or income promise. No buy/sell signal for a real coin or stock.
 - [ ] "Not financial advice" + "শুধু শিক্ষার জন্য" on the last scene.
 - [ ] The hook's promise is paid off in the video (if it says "3 mistakes", all 3 are shown).
+- [ ] Retention 7 (curiosity_playbook.md): promise in line 1, a count, best point last and teased early, no intro, a twist at 45-60 %, last line echoes the first line. All 7 marked R1-R7 in make_spec.
 
 ## Voice
 - [ ] Listen through the word timestamps: no missing sentence, no repeated line, no tag read out loud (like "pause" spoken as a word).
@@ -20,6 +21,7 @@ Do every check. If one fails, fix it and check again. Never upload a video that 
 - [ ] Pill numbers are English digits; numbers in the cards match the voice (amounts, counts).
 - [ ] Captions change in time with the voice (check 3 random words against their timestamps).
 - [ ] Main cards are the tall size (760) and the progress bar is at the top.
+- [ ] Something changes on screen at least every 3 s (check scene/beat/punch times: no gap > 3 s).
 
 ## Final file
 - [ ] ffprobe: 1080x1920, 30 fps, h264 + aac, length 30-40 s, file under 100 MB.

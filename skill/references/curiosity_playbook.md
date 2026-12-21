@@ -76,3 +76,24 @@ Never leave more than 3 s without a sound cue, but keep cues under the voice (vo
 - A little Banglish/English talk is fine where people really say it ("bro", "simple", "one rule", "full account gone"), at most 1-2 short phrases a video.
 - In `make_spec`, keep each English word as its own token (e.g. "Stop", "Loss"), so the renderer draws it with the Latin font. Never join Bangla and English in one token.
 - For the voice, write English terms in English too; v4 reads them naturally inside Bangla.
+
+## Retention 7 (added 2026-12-21, from the owner's reference reel "Part 2 · Retention")
+
+Hook stops the viewer; retention needs **a reason to keep watching every second**. Every script must use all 7. Learn the mechanism only; never copy that creator's lines or design.
+
+| # | Rule | How to do it in our reel |
+|---|---|---|
+| 1 | **Promise first** | Line 1 says what the viewer gets at the END ("শেষে বলবো কোন ১টা Rule আমার account বাঁচিয়েছে"). |
+| 2 | **Counting** | Say a count ("৩টা ভুল") and show the 1/3 → 2/3 → 3/3 counter. Viewers wait for the count to finish. |
+| 3 | **Best last, announced early** | Keep the strongest point last and tease it at the start ("৩ নম্বরটা প্রায় সবাই করে"). |
+| 4 | **Change every 3 s** | Something new on screen every 2-3 s: new card, punch zoom, chart, number pop, "?" box. Never hold one static layout > 3 s. |
+| 5 | **No intro** | Never "আসসালামু আলাইকুম / আজকে আমরা কথা বলবো…". The first word is the hook. |
+| 6 | **Twist in the middle** | Around 45-60 % of the video, where attention dips, add a contrarian line: "সবাই বলে ___… কিন্তু আসলে ___" with `glitch` + `shake`. |
+| 7 | **Loop ending** | The last spoken line echoes the first line's words ("…এটাই ছিল সেই ১টা ভুল"), so the end flows back into the start and people rewatch. The CTA comes AFTER this line, short. |
+
+Script check before voice: mark each of the 7 in the script (write `# R1`…`# R7` comments in make_spec). If one is missing, rewrite.
+
+### Telegram / community CTA
+Grow followers into a free learning community, without hype:
+- Caption and last scene may say "ফ্রি শেখার জন্য Telegram channel — link bio-তে" only if the owner has given a Telegram link (`assets/links.json` key `telegram`). If no link is set, use the normal comment CTA.
+- Never promise signals, profit or "VIP" results to push people to Telegram. Education only; "Not financial advice" stays.

@@ -63,6 +63,6 @@ If the owner gives a new picture: save it as `assets/avatar_src.jpg` (or point `
 - `scripts/setup.sh`: fonts and checks.
 - `assets/avatar_src.jpg`, `assets/avatar.json`: the owner's character.
 - `examples/make_spec_stoploss.py`: the spec of the approved first video.
-- `references/curiosity_playbook.md`: hook, open-loop and ElevenLabs voice-tag rules from the viral research.
+- `references/curiosity_playbook.md`: hook, open-loop, Retention 7 and ElevenLabs voice-tag rules.
 - `references/style_guide.md`: the visual rules.
 - `references/qa_checklist.md`: the checks every video must pass before upload.
