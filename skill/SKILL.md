@@ -14,7 +14,7 @@ Read `references/curiosity_playbook.md` before writing any script or voice promp
 | Item | Value |
 |---|---|
 | Voice | ElevenLabs `B1MU7mrudiFRZQD7UoCS` (Neel), model `eleven_v4`, `generations_count` 1 |
-| Language | Bangla voice and caption, English line under each caption group |
+| Language | Morning (11:00): Bangla voice and caption. Evening (19:00): Hindi voice, Hinglish caption (owner's 7-day test from 2026-12-22). English line under each caption group in both |
 | Length | 30-40 s, 70-90 spoken words |
 | Character | The owner's anime boy, `assets/avatar_src.jpg`, configured in `assets/avatar.json`. The mouth is drawn by code (the image has none), so he talks, blinks and nods |
 | Platforms | Instagram Reels, YouTube Shorts and TikTok, posted through Buffer (YouTube: 1 post a day) |
@@ -33,7 +33,7 @@ Read `references/curiosity_playbook.md` before writing any script or voice promp
 Every video follows ALL of these at once. None is dropped to make room for another, and none is overused: each tool goes where it fits the beat.
 
 1. **Fixed decisions + content rules** (above): voice, model, length, no promises, no signals, NFA on the last scene.
-2. **Language**: English trading words in English letters; a little Banglish is fine. (For a one-off Hindi video: Hindi voice, Hinglish on-screen text, small English line under it, English post caption.)
+2. **Language**: English trading words in English letters; a little Banglish is fine. (Evening video = Hindi, see "Hindi evening video" below.)
 3. **Curiosity playbook**: hook in the first words, open loops, voice tags.
 4. **Retention 7** (curiosity_playbook.md): all 7 in every script, marked `# R1`…`# R7` in make_spec.
 5. **Look by slot** (style_guide.md): light in the morning, dark (`REEL_LOOK=dark`) in the evening, lime flip at the twist.
@@ -77,7 +77,19 @@ If the owner gives a new picture: save it as `assets/avatar_src.jpg` (or point `
 - `scripts/setup.sh`: fonts and checks.
 - `assets/avatar_src.jpg`, `assets/avatar.json`: the owner's character.
 - `examples/make_spec_stoploss.py`: the spec of the approved first video.
+- `examples/make_spec_revenge_hindi.py`, `examples/scenes_revenge_hindi.py`: the Hindi evening example.
 - `references/curiosity_playbook.md`: hook, open-loop, Retention 7 and ElevenLabs voice-tag rules.
 - `references/style_guide.md`: the visual rules, the two looks, the lime twist and the toolbox.
 - `references/reference_scores.md`: the reference reels' ideas scored out of 10.
 - `references/qa_checklist.md`: the checks every video must pass before upload.
+
+## Hindi evening video (owner, 2026-12-21: 7-day test from 2026-12-22)
+
+The morning video stays Bangla. The evening video (Instagram + TikTok, 19:00) is Hindi, on the same accounts, for a 7-day test (2026-12-22 to 2026-12-28) that compares Hindi with Bangla. YouTube gets only the morning Bangla video. After the test, keep the evening in Hindi until the owner says otherwise.
+
+- **Voice:** the same Neel voice, eleven_v4, one take. Write the script in Devanagari Hindi with English trading words in Latin letters (Stop Loss, Lot, Leverage). It costs about 600 credits (Bangla about 450).
+- **Length:** Hindi runs longer. Keep 80-95 words. If the voice ends over 39 s, speed it up with `ffmpeg -af atempo=1.06` (at most 1.08) and divide every word time by the same factor (see `SPEED` in the example). Never make a second voice for that.
+- **On screen:** every caption token is Hinglish (Hindi in Latin letters), one token per voice word, so the word times map 1:1. The small English line goes under each group as usual. Pills, cards and stamps are in English or Hinglish (all ASCII, which the Latin fonts render).
+- **Spec:** `"nfa_line": "Sirf education ke liye"`, and the CTA `{"typed": "Haan", "hint": "Add a comment...", "headline": "<Hinglish question>"}`.
+- **Post caption:** English, with a comment CTA, "For education only. Not financial advice.", and trading hashtags with some for Hindi viewers (#tradinghindi #sharemarket #stockmarketindia, plus #forextrading #tradingpsychology ...).
+- **Example:** `examples/make_spec_revenge_hindi.py` and `examples/scenes_revenge_hindi.py` (Revenge Trading, 2026-12-21, dark look). Every other rule (Retention 7, dark look, toolbox, QA) applies as usual.
