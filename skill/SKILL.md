@@ -44,7 +44,7 @@ Every video follows ALL of these at once. None is dropped to make room for anoth
 ## Steps
 
 1. **Setup (once per container):** `bash scripts/setup.sh`. It installs Bangla fonts and checks Pillow raqm and ffmpeg.
-2. **Topic and script:** pick a topic from the owner's request or that day's research. Write 70-90 Bangla words: a hook with a number or a mistake in the first line, one idea, one simple example, one rule, then a comment CTA ("কমেন্টে লিখুন হ্যাঁ অথবা না"). Write one English line per caption group (3-7 words a group).
+2. **Topic and script** (do "Topic and script first" below in full before any voice or scene work): pick a topic from the owner's request or that day's research. Write 70-90 Bangla words: a hook with a number or a mistake in the first line, one idea, one simple example, one rule, then a comment CTA ("কমেন্টে লিখুন হ্যাঁ অথবা না"). Write one English line per caption group (3-7 words a group).
 3. **Credits:** call `account_get_usage`. Free plan = 10,000 credits a month, and a 33 s video costs about 430.
 4. **Voice:** call `creative_generate_speech` once (`model_id` eleven_v4, the voice above, `generations_count` 1), then poll `creative_get_flow_run_status` until it is complete. Never call generate again to retry: each call is charged. Download `generation_links[0].fallback_download_url` (or `download_url`) to `<work>/voice.mp3`. The status result has word timestamps in `media[0].words`: use them as the word times. They are better than whisper for Bangla.
 5. **Spec:** copy `examples/make_spec_stoploss.py` into the work folder and edit it:
@@ -93,3 +93,28 @@ The morning video stays Bangla. The evening video (Instagram + TikTok, 19:00) is
 - **Spec:** `"nfa_line": "Sirf education ke liye"`, and the CTA `{"typed": "Haan", "hint": "Add a comment...", "headline": "<Hinglish question>"}`.
 - **Post caption:** English, with a comment CTA, "For education only. Not financial advice.", and trading hashtags with some for Hindi viewers (#tradinghindi #sharemarket #stockmarketindia, plus #forextrading #tradingpsychology ...).
 - **Example:** `examples/make_spec_revenge_hindi.py` and `examples/scenes_revenge_hindi.py` (Revenge Trading, 2026-12-21, dark look). Every other rule (Retention 7, dark look, toolbox, QA) applies as usual.
+
+## Topic and script first (owner, 2026-12-21)
+
+Finish this whole step before the credits check, the voice, the spec or any scene. No voice is made until the script passes the score.
+
+1. **Viral research.** Run 3-4 WebSearch queries (mode standard) in one turn:
+   - which trading topics are going viral this week on TikTok, Reels and Shorts;
+   - today's market news (BTC, gold, USD, the Fed, big moves);
+   - what beginners keep asking (r/Forex, Quora, comments).
+
+   Note 3 candidate topics, each with its evidence: the source and why people care about it now. Pick the one with the strongest evidence that has not been posted yet (Buffer list_posts) and that fits the rotation. If nothing trending fits safely, take a proven evergreen hook (a mistake, a myth, a number) and say so. Take only the topic and angle from other creators, never their script. Write the topic, the evidence and the angle as a comment at the top of make_spec.py.
+2. **Draft.** Write 3 hooks and pick the strongest: a number or a mistake, a curiosity gap, inside the first 1.5 s. Then write the full script with R1-R7 (curiosity_playbook.md "Retention 7").
+3. **Score out of 10:**
+   - hook;
+   - curiosity / open loops;
+   - clarity for a beginner;
+   - one simple example;
+   - facts correct and safe (content rules);
+   - all 7 retention rules;
+   - length;
+   - CTA.
+
+   Rewrite any part that scores under 8 and score it again, for at most 3 rounds. Write the final scores in the make_spec.py comment.
+4. **Voice read.** Use short sentences. Write numbers the way the voice should say them. Put v4 tags where the emotion changes. English trading words stay in English letters.
+5. Only then: credits, voice, spec, scenes. In the note to the owner, give the topic and one line on why (the evidence).
