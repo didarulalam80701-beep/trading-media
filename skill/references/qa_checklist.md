@@ -21,6 +21,8 @@ Do every check. If one fails, fix it and check again. Never upload a video that 
 - [ ] Pill numbers are English digits; numbers in the cards match the voice (amounts, counts).
 - [ ] Captions change in time with the voice (check 3 random words against their timestamps).
 - [ ] Main cards are the tall size (760) and the progress bar is at the top.
+- [ ] Look matches the slot (morning light, evening `REEL_LOOK=dark`); in the dark look no white rows or invisible text (scene files use `L.CARD`/`L.ROW`/theme colours).
+- [ ] Exactly 1 lime flip, at the twist; chapter bar shown; toolbox tools within their limits (style_guide.md).
 - [ ] Something changes on screen at least every 3 s (check scene/beat/punch times: no gap > 3 s).
 
 ## Final file

@@ -28,6 +28,19 @@ Read `references/curiosity_playbook.md` before writing any script or voice promp
 - News videos show the source and date on screen.
 - Never use another creator's character, voice, text or clips.
 
+## All rules together (owner, 2026-12-21)
+
+Every video follows ALL of these at once. None is dropped to make room for another, and none is overused: each tool goes where it fits the beat.
+
+1. **Fixed decisions + content rules** (above): voice, model, length, no promises, no signals, NFA on the last scene.
+2. **Language**: English trading words in English letters; a little Banglish is fine. (For a one-off Hindi video: Hindi voice, Hinglish on-screen text, small English line under it, English post caption.)
+3. **Curiosity playbook**: hook in the first words, open loops, voice tags.
+4. **Retention 7** (curiosity_playbook.md): all 7 in every script, marked `# R1`…`# R7` in make_spec.
+5. **Look by slot** (style_guide.md): light in the morning, dark (`REEL_LOOK=dark`) in the evening, lime flip at the twist.
+6. **Toolbox** (style_guide.md): pick the tools the script needs, within the limits in the table.
+7. **House style**: Anek Bangla + Montserrat (+ Instrument Serif italic for English accents), tall 760 px cards, English digits in pills, progress bar + chapter bar, punches and shakes, curiosity sfx.
+8. **QA** (qa_checklist.md): every item, before every upload.
+
 ## Steps
 
 1. **Setup (once per container):** `bash scripts/setup.sh`. It installs Bangla fonts and checks Pillow raqm and ffmpeg.
@@ -58,11 +71,13 @@ If the owner gives a new picture: save it as `assets/avatar_src.jpg` (or point `
 - `scripts/light_render.py`: the renderer (blocks + the example scenes).
 - `scripts/render.py`: shared helpers (fonts, easing, clusters) that light_render imports.
 - `scripts/sfx.py`: code-made sounds (whoosh, impact, chime, click, pop, riser, tick, heartbeat, drop, ding, glitch, swoosh_up).
+- `scripts/fx.py`: lock box, strike-swap, rays, confetti, count-up, growing checklist.
 - `scripts/mix.py`: sfx track + voice mix to the final MP4.
 - `scripts/calibrate_avatar.py`: checks an avatar config.
 - `scripts/setup.sh`: fonts and checks.
 - `assets/avatar_src.jpg`, `assets/avatar.json`: the owner's character.
 - `examples/make_spec_stoploss.py`: the spec of the approved first video.
 - `references/curiosity_playbook.md`: hook, open-loop, Retention 7 and ElevenLabs voice-tag rules.
-- `references/style_guide.md`: the visual rules.
+- `references/style_guide.md`: the visual rules, the two looks, the lime twist and the toolbox.
+- `references/reference_scores.md`: the reference reels' ideas scored out of 10.
 - `references/qa_checklist.md`: the checks every video must pass before upload.

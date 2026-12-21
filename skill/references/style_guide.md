@@ -46,3 +46,37 @@ The owner picked this look from a reference reel. These are the style rules lear
 ## Main card size (owner's request, 2026-12-19)
 
 The main card fills the middle of the screen: about 820-860 px wide and 760 px tall, centred at y 820, so it runs from just under the progress dots (~440) down to ~1200. `chart_card` defaults to h=760. Lists, locked rows and blurred mystery cards spread their rows over the full height (no big empty band at the bottom). The small talking avatar sits at about (870, 1235), overlapping the card's bottom-right corner; captions start at ~1390.
+
+## Two looks + the lime twist (owner approved, 2026-12-21)
+
+Learned from 4 reference reels and scored out of 10; only ideas that scored 8+ are kept (scores: `references/reference_scores.md`). Style only: no creator's text, logo, character or design is copied.
+
+| Slot | Look | How |
+|---|---|---|
+| Morning 11:00 (IG + TikTok + YouTube) | **Light**: cream with soft blobs, white cards, blue marker box on key words | default, `REEL_LOOK` unset |
+| Evening 19:00 (IG + TikTok) | **Dark premium**: black-brown, warm glow top-left, blue glow bottom-right, faint floor grid, film grain, slow gold light trail, dark glass cards, gold key words in a dashed selection box | run the render with `REEL_LOOK=dark` |
+| Every video, at the twist (Retention R6) | **Lime flip**: the whole background turns lime for 1-2 s | `spec["flips"] = [[t0, t1]]` |
+
+In a scene file never hard-code light colours (`(255,255,255)`, `(246,246,250)`, `(238,248,241)`): use `L.CARD`, `L.ROW`, `L.INK`, `L.GREY`, `L.BLUE`, `L.ACC`, `L.GREEN`, `L.RED`, `L.EDGE`, `card()`, so the same scene works in both looks. Fade in from `L.FADE` (white in light, black in dark).
+
+## Toolbox (use what fits the beat; never force one in, never pile them up)
+
+| Tool | From | Score | Use it when | Limit per video |
+|---|---|---|---|---|
+| `fx.lock_box` "?" box that unlocks | B | 10 | The script holds back an answer (open loop) and pays it off later | 1 (2 for a 3-part list) |
+| Serif italic accent (English/Hinglish words, automatic for `accent` tokens) | A, D | 9 | 1-2 emotional words a group | as captions rule |
+| Dashed selection box on key words (dark look, automatic for `blue` tokens) | C | 9 | Key terms | as captions rule |
+| `fx.strike_swap` old value struck, new value slams in | C | 9 | A before → after number (4 hours → 4 min, -$100 → -$10) | 1-2 |
+| `fx.checklist` that grows with ticks + "k / n" counter | C | 9 | Rules, steps, a count (Retention R2) | 1 card |
+| Chapter bar on top ("02 · STOP LOSS ● TWIST") | B | 9 | Every video: one chapter per scene; the right word names the beat (HOOK, STEP, TWIST, PAYOFF) | always |
+| Lime flip | B | 9 | Only at the twist (R6), with `glitch` + `shake` | exactly 1 |
+| `fx.rays` behind a reveal or stamp | B | 9 | The answer / the big rule | 2 |
+| `fx.count_text` counting number | D | 9 | A loss or gain that grows (-17% → -99%) | 2 |
+| Gold light trail | A | 9 | Dark look background (automatic) | — |
+| Floor grid + film grain | C, B | 8 | Dark look background (automatic) | — |
+| Red full-screen flash | A | 8 | The danger moment (account $0, stop hit) | `spec["red_flashes"]`, max 2 |
+| `fx.confetti` | C | 8 | A win, "FREE", a correct answer | 1 |
+| Many-path / simulation chart | C | 8 | Probability, backtest, "1000 traders" topics | when the topic needs it |
+| Voice waveform visual | A | 8 | A quote, a "call", a "what people say" line | 1 |
+
+Not used: 3D glossy icons (cannot be drawn well by code, 6/10), fake share/follow screens (7/10), any static hold over 3 s.

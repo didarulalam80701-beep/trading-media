@@ -26,6 +26,11 @@ FEB = os.path.join(_FD, "Montserrat-ExtraBold.ttf")        # English bold (pure 
 FER = os.path.join(_FD, "Montserrat-SemiBold.ttf")         # English body
 FEBI = os.path.join(_FD, "Montserrat-ExtraBoldItalic.ttf")  # English accent
 FNUM = os.path.join(_FD, "Anton-Regular.ttf")              # big numbers and stamps
+FSERI = os.path.join(_FD, "InstrumentSerif-Italic.ttf")    # English/Hinglish accent (serif italic, refs A + D)
+
+# Look: "light" (cream, white cards; morning) or "dark" (black-brown, warm glow, glass cards; evening).
+# Chosen per run with REEL_LOOK=dark, or spec["look"] (read before the scene file binds the colours).
+LOOK = os.environ.get("REEL_LOOK", "light")
 
 INK = (28, 35, 51)
 BLUE = (44, 109, 176)
@@ -35,6 +40,25 @@ GREEN = (34, 170, 100)
 RED = (226, 62, 62)
 CARD = (255, 255, 255)
 CREAM = np.array([243, 239, 234.0])
+EDGE = (225, 225, 235)        # card / pill border
+TRACK = (225, 228, 238)       # progress bar track
+MARK = (222, 233, 255, 255)   # key-word marker box
+FADE = 255                    # first frames fade in from this grey level
+ROW = (246, 246, 250)         # inner rows / input boxes in a card
+LIME = (200, 245, 0)          # twist flip colour (ref B)
+if LOOK == "dark":
+    INK = (244, 238, 230)
+    BLUE = (255, 176, 96)      # key terms: warm gold
+    ACC = (255, 112, 88)       # emotional words: coral
+    GREY = (176, 164, 152)
+    GREEN = (64, 214, 128)
+    RED = (255, 84, 76)
+    CARD = (30, 24, 20)
+    EDGE = (120, 92, 66)
+    TRACK = (62, 52, 44)
+    MARK = (78, 56, 34, 255)
+    FADE = 0
+    ROW = (48, 40, 34)
 
 BN = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 
@@ -66,9 +90,25 @@ def shadowed(img, radius=28, off=18, alpha=0.16):
     return out
 
 
-def card(w, h, r=36, fill=CARD):
+def card(w, h, r=36, fill=None):
+    if LOOK == "dark" and fill is None:
+        return glass_card(w, h, r)
+    fill = CARD if fill is None else fill
     c = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(c).rounded_rectangle((0, 0, w - 1, h - 1), r, fill=fill + (255,), outline=(232, 228, 236, 255), width=2)
+    return c
+
+
+def glass_card(w, h, r=36):
+    """Dark glass card (refs A + C): vertical gradient, thin warm edge."""
+    g = np.linspace(1.3, 0.85, h)[:, None, None] * np.array(CARD, np.float32)[None, None, :]
+    arr = np.zeros((h, w, 4), np.uint8)
+    arr[..., :3] = np.clip(np.broadcast_to(g, (h, w, 3)), 0, 255).astype(np.uint8)
+    c = Image.fromarray(arr)
+    m = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, w - 1, h - 1), r, fill=242)
+    c.putalpha(m)
+    ImageDraw.Draw(c).rounded_rectangle((1, 1, w - 2, h - 2), r, outline=EDGE + (150,), width=2)
     return c
 
 
@@ -109,13 +149,13 @@ def pill(num, text):
     w, h = tw + 130, 78
     c = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     d = ImageDraw.Draw(c)
-    d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=(255, 255, 255, 255), outline=(225, 225, 235, 255), width=2)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=CARD + (255,), outline=EDGE + (255,), width=2)
     d.rounded_rectangle((16, 15, 64, 63), 14, fill=BLUE + (255,))
     # Pill numbers are English digits (1, 2, 3), the owner's rule. ASCII uses the Latin font.
     num = num.translate(str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789"))
     nf = font(FEB if num.isascii() else FB, 34)
     l_, t_, r_, b_ = nf.getbbox(num)
-    d.text((40 - (r_ - l_) / 2 - l_, 39 - (b_ - t_) / 2 - t_), num, font=nf, fill=(255, 255, 255))
+    d.text((40 - (r_ - l_) / 2 - l_, 39 - (b_ - t_) / 2 - t_), num, font=nf, fill=(255, 255, 255) if LOOK != "dark" else (24, 18, 14))
     d.text((84, 10), text, font=f, fill=BLUE)
     return shadowed(c, 14, 8, 0.14)
 
@@ -334,11 +374,25 @@ def price_path(start, steps, seed):
 
 
 # ------------------------------------------------------------------ captions
-def hl_sprite(spr, col=(222, 233, 255, 255)):
-    """Key term on a soft blue marker box (the sprite has a 20 px pad)."""
+def hl_sprite(spr, col=None):
+    """Key term: light look = soft marker box; dark look = dashed selection box with corner handles (ref C)."""
+    col = MARK if col is None else col
     a = spr.getchannel("A").getbbox() or (0, 0, spr.width, spr.height)
     c = Image.new("RGBA", spr.size, (0, 0, 0, 0))
-    ImageDraw.Draw(c).rounded_rectangle((a[0] - 12, a[1] - 4, a[2] + 12, a[3] + 6), 16, fill=col)
+    d = ImageDraw.Draw(c)
+    if LOOK == "dark":
+        x0, y0, x1, y1 = a[0] - 10, a[1] - 6, a[2] + 10, a[3] + 8
+        lc = BLUE + (255,)
+        for x in range(x0, x1, 16):
+            d.line((x, y0, min(x + 8, x1), y0), fill=lc, width=3)
+            d.line((x, y1, min(x + 8, x1), y1), fill=lc, width=3)
+        for y in range(y0, y1, 16):
+            d.line((x0, y, x0, min(y + 8, y1)), fill=lc, width=3)
+            d.line((x1, y, x1, min(y + 8, y1)), fill=lc, width=3)
+        for cx, cy in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+            d.rectangle((cx - 5, cy - 5, cx + 5, cy + 5), fill=(255, 255, 255, 255), outline=lc, width=2)
+    else:
+        d.rounded_rectangle((a[0] - 12, a[1] - 4, a[2] + 12, a[3] + 6), 16, fill=col)
     c.alpha_composite(spr)
     return c
 
@@ -357,13 +411,14 @@ class Captions:
                 # Bangla tokens the Bangla fonts. A token is one word, so scripts never mix in one sprite.
                 lat = tk["text"].isascii()
                 if st == "accent":
-                    spr = (tsprite(tk["text"], FEBI, size - 8, ACC)
+                    spr = (tsprite(tk["text"], FSERI, size + 16, ACC)
                            if lat else tsprite(tk["text"], FSB, size + 4, ACC))
                 elif st == "blue":
                     spr = hl_sprite(tsprite(tk["text"], FEB if lat else FB, size - 6 if lat else size, BLUE))
                 else:
                     spr = tsprite(tk["text"], FEB if lat else FB, size - 6 if lat else size, INK)
-                toks.append({"t": tk["t"], "spr": spr, "style": st, "w": spr.width - 20 + (14 if st == "accent" else 0)})
+                toks.append({"t": tk["t"], "spr": spr, "style": st,
+                             "w": spr.width - 20 + (14 if st == "accent" else 0) + (22 if st == "blue" and LOOK == "dark" else 0)})
             lines, cur, cw = [], [], 0
             for tk in toks:
                 need = tk["w"] + (space if cur else 0)
@@ -465,7 +520,8 @@ class Scene:
         self.pct = tsprite("১-২%", FB, 230, BLUE, pad=20)
         self.pct_sub = tsprite("max risk per trade", FEB, 44, GREY)
         self.shield = self._shield()
-        self.nfa = shadowed(badge("Not financial advice", INK, (255, 255, 255), FEB, 28, 22), 10, 6, 0.15)
+        self.nfa = shadowed(badge("Not financial advice", (28, 35, 51) if LOOK != "dark" else (244, 238, 230),
+                                  (255, 255, 255) if LOOK != "dark" else (24, 18, 14), FEB, 28, 22), 10, 6, 0.15)
         self.nfa_bn = tsprite("শুধু শিক্ষার জন্য", FB, 30, GREY)
         C = spec["cta"]
         cl = clusters(C["typed"])
@@ -502,6 +558,11 @@ class Scene:
         put(fr, spr, cx + sh, cy + bob + nod, p=v, rot=rot)
 
     def background(self, t):
+        for a, b in self.spec.get("flips", []):
+            if a <= t < b:
+                return self._lime_bg()
+        if LOOK == "dark":
+            return self._dark_bg(t)
         lw, lh = 108, 192
         yy, xx = np.mgrid[0:lh, 0:lw]
         arr = np.broadcast_to(CREAM, (lh, lw, 3)).astype(np.float32).copy()
@@ -513,6 +574,52 @@ class Scene:
             arr = arr * (1 - m) + np.array(col) * 255 * m * 0.98 + arr * m * 0.0
         img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)
         return img.convert("RGBA")
+
+    def _lime_bg(self):
+        """Twist flip (ref B): the whole background turns lime for 1-2 s. In the dark look a black plate
+        keeps the light captions readable."""
+        if not hasattr(self, "_lime"):
+            im = Image.new("RGBA", (W, H), LIME + (255,))
+            d = ImageDraw.Draw(im)
+            if LOOK == "dark":
+                d.rounded_rectangle((60, 1330, W - 60, 1660), 40, fill=(16, 14, 12, 235))
+            self._lime = im
+        return self._lime.copy()
+
+    def _dark_bg(self, t):
+        """Dark look (refs A + C): black-brown, warm glow top-left, blue glow bottom-right, faint floor grid,
+        film grain, and a slow gold light trail."""
+        if not hasattr(self, "_dark"):
+            yy, xx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32) * 4
+            base = np.ones((H // 4, W // 4, 3), np.float32) * np.array([16, 12, 10], np.float32)
+            for (cx, cy, r, col, a) in ((150, 260, 900, (214, 110, 40), 0.55), (980, 1650, 850, (40, 70, 160), 0.45)):
+                d = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / r
+                m = (np.clip(1 - d, 0, 1) ** 2 * a)[..., None]
+                base = base * (1 - m) + np.array(col, np.float32) * m
+            img = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC).convert("RGBA")
+            gl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            gd = ImageDraw.Draw(gl)
+            hz = 1180
+            for i in range(-12, 13):
+                gd.line((W / 2 + i * 40, hz, W / 2 + i * 260, H), fill=(255, 190, 120, 255), width=2)
+            for j in range(1, 10):
+                y = hz + (H - hz) * (j / 9) ** 1.8
+                gd.line((0, y, W, y), fill=(255, 190, 120, 255), width=2)
+            fade = np.clip((np.arange(H) - hz) / 500.0, 0, 1)[:, None] * 0.13
+            gl.putalpha(Image.fromarray((np.asarray(gl.getchannel("A")) * fade).astype(np.uint8)))
+            img.alpha_composite(gl)
+            n = np.random.default_rng(1).normal(0, 7, (H, W, 1))
+            arr = np.clip(np.asarray(img.convert("RGB")).astype(np.float32) + n, 0, 255).astype(np.uint8)
+            self._dark = Image.fromarray(arr).convert("RGBA")
+        img = self._dark.copy()
+        tr = Image.new("RGBA", (W // 2, H // 2), (0, 0, 0, 0))
+        ph = t * 0.6
+        pts = [(W / 2 * u, (760 + 220 * math.sin(u * 4.2 + ph) - 120 * u) / 2) for u in np.linspace(0, 1, 120)]
+        ImageDraw.Draw(tr).line(pts, fill=(255, 190, 110, 255), width=2)
+        soft = tr.filter(ImageFilter.GaussianBlur(5))
+        for layer in (soft, soft, tr):
+            img.alpha_composite(layer.resize((W, H), Image.BILINEAR))
+        return img
 
     # ---------------------------------------------------------- scenes
     def hook(self, fr, t, v):
@@ -645,7 +752,7 @@ class Scene:
         d = ImageDraw.Draw(c)
         d.ellipse((32, 26, 60, 54), outline=GREY + (255,), width=3)
         d.text((74, 22), "Add a comment", font=font(FER, 28), fill=GREY)
-        d.rounded_rectangle((28, 78, 852, 176), 22, fill=(246, 246, 250, 255))
+        d.rounded_rectangle((28, 78, 852, 176), 22, fill=ROW + (255,))
         d.ellipse((770, 96, 830, 156), fill=BLUE + (255,))
         d.polygon([(790, 110), (818, 126), (790, 142)], fill=(255, 255, 255, 255))
         t0, t1 = self.B["typed"], self.B["typed_end"]
@@ -690,7 +797,7 @@ class Scene:
         fr = self.camera(fr, t)
         self.progress(fr, t)
         out = np.asarray(fr.convert("RGB")).astype(np.float32)
-        out = out * clamp(t / 0.25) + 255 * (1 - clamp(t / 0.25))  # fade from white
+        out = out * clamp(t / 0.25) + FADE * (1 - clamp(t / 0.25))  # fade in (white light look, black dark look)
         out *= clamp((self.dur - t) / 0.4) * 0.15 + 0.85 if t > self.dur - 0.4 else 1.0
         return np.clip(out, 0, 255).astype(np.uint8)
 
@@ -722,10 +829,32 @@ class Scene:
         if self.spec.get("progress_bar", True) is False:
             return
         d = ImageDraw.Draw(fr)
-        d.rounded_rectangle((60, 40, W - 60, 48), 4, fill=(225, 228, 238, 255))
+        flip = any(a <= t < b for a, b in self.spec.get("flips", []))
+        d.rounded_rectangle((60, 40, W - 60, 48), 4, fill=TRACK + (255,))
         x = 60 + (W - 120) * clamp(t / self.dur)
         if x > 64:
-            d.rounded_rectangle((60, 40, int(x), 48), 4, fill=BLUE + (255,))
+            d.rounded_rectangle((60, 40, int(x), 48), 4, fill=((16, 16, 16) if flip else BLUE) + (255,))
+        self.overlays(fr, t, flip)
+
+    def overlays(self, fr, t, flip=False):
+        """Chapter bar (ref B) and red danger flash (ref A). Called from progress(), so every scene file gets them.
+        spec["chapters"] = [[t0, "02 · STOP LOSS", "TWIST"], ...]; spec["red_flashes"] = [t, ...]."""
+        ch = [c for c in self.spec.get("chapters", []) if c[0] <= t]
+        if ch:
+            _, left, right = ch[-1]
+            col = (20, 30, 0) if flip else GREY
+            d = ImageDraw.Draw(fr)
+            f = font(FER, 24)
+            d.text((60, 64), left, font=f, fill=col)
+            if right:
+                rw = f.getlength(right)
+                d.text((W - 60 - rw, 64), right, font=f, fill=(20, 30, 0) if flip else BLUE)
+                d.ellipse((W - 60 - rw - 26, 72, W - 60 - rw - 12, 86), fill=(20, 30, 0) if flip else BLUE)
+        for rt in self.spec.get("red_flashes", []):
+            dt = t - rt
+            if 0 <= dt < 0.45:
+                a = int(150 * (1 - dt / 0.45) ** 1.5)
+                fr.alpha_composite(Image.new("RGBA", (W, H), (230, 40, 30, a)))
 
     def prepare(self):
         pass
