@@ -76,6 +76,8 @@ In a scene file never hard-code light colours (`(255,255,255)`, `(246,246,250)`,
 | Floor grid + film grain | C, B | 8 | Dark look background (automatic) | — |
 | Red full-screen flash | A | 8 | The danger moment (account $0, stop hit) | `spec["red_flashes"]`, max 2 |
 | `fx.confetti` | C | 8 | A win, "FREE", a correct answer | 1 |
+| `fx.eyes` viewer eyes (the people watching) | B | 9 | Hook: they gather; the mistake / the early answer: they walk off; the rehook: they come back. Pupils can look at the card (`look_at`) | 1 scene group (2-3 moments) |
+| `fx.structure_strip` film strip of the beats (HOOK · DELAY · REHOOK · PAYOFF, or the topic's own 3-5 steps) | B | 8 | Bottom of the screen (y 1830) from the hook to the payoff; hide it in the CTA scene | 1, through the video |
 | Many-path / simulation chart | C | 8 | Probability, backtest, "1000 traders" topics | when the topic needs it |
 | Voice waveform visual | A | 8 | A quote, a "call", a "what people say" line | 1 |
 

@@ -134,3 +134,88 @@ def checklist(d, t, x, y, rows, w=760, row_h=150, gap=40, size=48):
                    fill=(255, 255, 255, 255), width=max(3, int(k * 0.24)))
         d.text((x + 160, cy), txt, font=font(FEB, size), fill=L.INK + (a,), anchor="lm")
     return shown
+
+
+def _eye(s, look=(0.0, 0.0), blink=0.0):
+    """One viewer eye sprite: white ball, dark pupil looking toward `look` (-1..1), lid closing with blink 0..1."""
+    im = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.ellipse((2, 2, s - 3, s - 3), fill=(250, 250, 245, 255), outline=(20, 20, 20, 255), width=max(2, s // 14))
+    pr = s * 0.24
+    px, py = s / 2 + look[0] * s * 0.18, s / 2 + look[1] * s * 0.18
+    d.ellipse((px - pr, py - pr, px + pr, py + pr), fill=(20, 20, 20, 255))
+    d.ellipse((px - pr * 0.35 + pr * 0.3, py - pr * 0.35 - pr * 0.3, px + pr * 0.35 + pr * 0.3, py + pr * 0.35 - pr * 0.3),
+              fill=(255, 255, 255, 255))
+    if blink > 0:
+        d.rectangle((0, 0, s, int(s * blink)), fill=(0, 0, 0, 0))
+        d.line((4, int(s * blink), s - 4, int(s * blink)), fill=(20, 20, 20, 255), width=max(2, s // 14))
+    return im
+
+
+def eyes(fr, t, cx, cy, n_at, v=1.0, n_max=8, s=64, seed=5, look_at=None):
+    """Viewer eyes (ref B, 9/10): a crowd of eyes = the people watching. n_at = [(t, n), ...] sets how many
+    are watching from time t (e.g. [(0.3, 8), (12.0, 3), (20.0, 8)]: they gather at the hook, walk off at the
+    mistake, come back at the rehook). Leaving eyes slide out to the right and fade. look_at=(x, y) aims pupils."""
+    rng = np.random.default_rng(seed)
+    slots = [(cx + (i - (n_max - 1) / 2) * s * 1.05 + rng.uniform(-6, 6), cy + rng.uniform(-14, 14)) for i in range(n_max)]
+    ph = rng.uniform(0, 6.28, n_max)
+    keys = sorted(n_at)
+    for i, (x, y) in enumerate(slots):
+        # when did eye i last enter / leave?
+        state, since = False, -1e9
+        for tk, n in keys:
+            if tk > t:
+                break
+            on = i < n
+            if on != state:
+                state, since = on, tk + 0.06 * i
+        dt = t - since
+        if state:
+            q = ease_out_back(clamp(dt / 0.35))
+            alpha, off = clamp(dt / 0.25), (1 - q) * 60
+        else:
+            if since < -1e8 or dt > 0.6:
+                continue
+            q = ease_out(clamp(dt / 0.6))
+            alpha, off = 1 - q, -q * 260
+        lx, ly = (0.0, 0.0)
+        if look_at:
+            ddx, ddy = look_at[0] - x, look_at[1] - y
+            m = max(1.0, math.hypot(ddx, ddy))
+            lx, ly = ddx / m, ddy / m
+        bl = 1.0 if (math.sin(t * 1.3 + ph[i]) > 0.985) else 0.0
+        put(fr, _eye(s, (lx, ly), bl * 0.6), x - off, y + 4 * math.sin(t * 3 + ph[i]), p=v * alpha, blur_max=0)
+
+
+def structure_strip(fr, t, steps, y=1830, v=1.0):
+    """Structure strip (ref B, 8/10): a film-strip row at the bottom naming the video's beats
+    (steps = [(t0, "HOOK"), (t1, "DELAY"), (t2, "REHOOK"), (t3, "PAYOFF")]). The current beat lights up
+    and a play-head moves along it, so viewers see how close the payoff is."""
+    n = len(steps)
+    w_cell, gap = 200, 14
+    tw = n * w_cell + (n - 1) * gap
+    im = Image.new("RGBA", (tw + 40, 120), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    hot = L.LIME if L.LOOK == "dark" else L.BLUE
+    f = font(FEB, 26)
+    cur = max([i for i, (tk, _) in enumerate(steps) if tk <= t] or [-1])
+    for i, (tk, name) in enumerate(steps):
+        x0 = 20 + i * (w_cell + gap)
+        on = i == cur
+        done = i < cur
+        fill = hot if on else (L.ROW if not done else tuple(int(c * 0.6) for c in hot))
+        d.rounded_rectangle((x0, 28, x0 + w_cell, 92), 14, fill=fill + (255,), outline=L.EDGE + (255,), width=2)
+        for k in range(6):  # film holes
+            hx = x0 + 18 + k * 33
+            d.rectangle((hx, 14, hx + 12, 22), fill=L.EDGE + (200,))
+            d.rectangle((hx, 98, hx + 12, 106), fill=L.EDGE + (200,))
+        col = ((16, 16, 16) if L.LOOK == "dark" else (255, 255, 255)) if (on or done) else L.GREY
+        d.text((x0 + w_cell / 2, 60), name, font=f, fill=col + (255,), anchor="mm")
+    if cur >= 0:
+        t0 = steps[cur][0]
+        t1 = steps[cur + 1][0] if cur + 1 < n else t0 + 3.0
+        k = clamp((t - t0) / max(0.1, t1 - t0))
+        px = 20 + cur * (w_cell + gap) + k * w_cell
+        d.polygon([(px - 10, 0), (px + 10, 0), (px, 16)], fill=L.RED + (255,))
+        d.line((px, 14, px, 106), fill=L.RED + (255,), width=3)
+    put(fr, im, W / 2, y, p=v, blur_max=0)

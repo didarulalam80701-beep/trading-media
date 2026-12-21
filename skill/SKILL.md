@@ -44,7 +44,7 @@ Every video follows ALL of these at once. None is dropped to make room for anoth
 ## Steps
 
 1. **Setup (once per container):** `bash scripts/setup.sh`. It installs Bangla fonts and checks Pillow raqm and ffmpeg.
-2. **Topic and script** (do "Topic and script first" below in full before any voice or scene work): pick a topic from the owner's request or that day's research. Write 70-90 Bangla words: a hook with a number or a mistake in the first line, one idea, one simple example, one rule, then a comment CTA ("কমেন্টে লিখুন হ্যাঁ অথবা না"). Write one English line per caption group (3-7 words a group).
+2. **Topic and script** (do "Topic and script first" below in full before any voice or scene work): pick a topic from the owner's request or that day's research. Write 70-90 Bangla words: a hook with a number or a mistake in the first line, one idea, one simple example, one rule, then end within 3 s of the payoff with the echo line and a one-keyword comment CTA ("কমেন্টে লিখুন RULE"; no PDF/DM promises). Write one English line per caption group (3-7 words a group).
 3. **Credits:** call `account_get_usage`. Free plan = 10,000 credits a month, and a 33 s video costs about 430.
 4. **Voice:** call `creative_generate_speech` once (`model_id` eleven_v4, the voice above, `generations_count` 1), then poll `creative_get_flow_run_status` until it is complete. Never call generate again to retry: each call is charged. Download `generation_links[0].fallback_download_url` (or `download_url`) to `<work>/voice.mp3`. The status result has word timestamps in `media[0].words`: use them as the word times. They are better than whisper for Bangla.
 5. **Spec:** copy `examples/make_spec_stoploss.py` into the work folder and edit it:

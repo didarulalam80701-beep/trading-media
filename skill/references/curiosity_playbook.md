@@ -88,8 +88,12 @@ Hook stops the viewer; retention needs **a reason to keep watching every second*
 | 3 | **Best last, announced early** | Keep the strongest point last and tease it at the start ("৩ নম্বরটা প্রায় সবাই করে"). |
 | 4 | **Change every 3 s** | Something new on screen every 2-3 s: new card, punch zoom, chart, number pop, "?" box. Never hold one static layout > 3 s. |
 | 5 | **No intro** | Never "আসসালামু আলাইকুম / আজকে আমরা কথা বলবো…". The first word is the hook. |
-| 6 | **Twist in the middle** | Around 45-60 % of the video, where attention dips, add a contrarian line: "সবাই বলে ___… কিন্তু আসলে ___" with `glitch` + `shake`. |
-| 7 | **Loop ending** | The last spoken line echoes the first line's words ("…এটাই ছিল সেই ১টা ভুল"), so the end flows back into the start and people rewatch. The CTA comes AFTER this line, short. |
+| 6 | **Twist + rehook in the middle** | Around 40-50 % of the video, one **rehook line** reminds the viewer what they are waiting for, or what they miss if they leave ("আর শেষের Rule-টা না দেখলে এগুলো সব বৃথা…"). Then around 45-60 %, where attention dips, add a contrarian line: "সবাই বলে ___… কিন্তু আসলে ___" with `glitch` + `shake`. |
+| 7 | **End on the payoff, with a loop** | Once the payoff (the answer / the rule) is said, the video ends within **3 s**: one line that echoes the first line's words ("…এটাই ছিল সেই ১টা ভুল") and the comment CTA together, then stop. No recap, no filler after the payoff: every second after it pulls the graph down. |
+
+**Delay the answer (ref B):** never answer the hook in the next line. Before each answer, open one more question or hold the solution back a little ("কিন্তু তার আগে…"). The later the answer, the flatter the retention graph.
+
+**Comment keyword CTA (ref B):** the CTA asks for ONE keyword tied to the topic ("কমেন্টে লিখুন RULE", "কমেন্টে লিখুন SL"), which is easier to answer than a question, or a one-word yes/no. Never promise a PDF, a DM or a gift: no one sends them.
 
 Script check before voice: mark each of the 7 in the script (write `# R1`…`# R7` comments in make_spec). If one is missing, rewrite.
 

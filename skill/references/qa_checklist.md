@@ -8,7 +8,7 @@ Do every check. If one fails, fix it and check again. Never upload a video that 
 - [ ] No "guaranteed profit", "100%", "sureshot" or income promise. No buy/sell signal for a real coin or stock.
 - [ ] "Not financial advice" + "শুধু শিক্ষার জন্য" on the last scene.
 - [ ] The hook's promise is paid off in the video (if it says "3 mistakes", all 3 are shown).
-- [ ] Retention 7 (curiosity_playbook.md): promise in line 1, a count, best point last and teased early, no intro, a twist at 45-60 %, last line echoes the first line. All 7 marked R1-R7 in make_spec.
+- [ ] Retention 7 (curiosity_playbook.md): promise in line 1, a count, best point last and teased early, no intro, a twist at 45-60 %, a rehook line at 40-50 %, the answer delayed (never in the line after the hook), the video ends within 3 s of the payoff (echo line + keyword CTA, no recap after it). All 7 marked R1-R7 in make_spec.
 
 ## Voice
 - [ ] Listen through the word timestamps: no missing sentence, no repeated line, no tag read out loud (like "pause" spoken as a word).
