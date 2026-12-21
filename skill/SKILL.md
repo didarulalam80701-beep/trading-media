@@ -90,7 +90,7 @@ The morning video stays Bangla. The evening video (Instagram + TikTok, 19:00) is
 - **Voice:** the same Neel voice, eleven_v4, one take. Write the script in Devanagari Hindi with English trading words in Latin letters (Stop Loss, Lot, Leverage). It costs about 600 credits (Bangla about 450).
 - **Length:** Hindi runs longer. Keep 80-95 words. If the voice ends over 39 s, speed it up with `ffmpeg -af atempo=1.06` (at most 1.08) and divide every word time by the same factor (see `SPEED` in the example). Never make a second voice for that.
 - **On screen:** every caption token is Hinglish (Hindi in Latin letters), one token per voice word, so the word times map 1:1. The small English line goes under each group as usual. Pills, cards and stamps are in English or Hinglish (all ASCII, which the Latin fonts render).
-- **Spec:** `"nfa_line": "Sirf education ke liye"`, and the CTA `{"typed": "Haan", "hint": "Add a comment...", "headline": "<Hinglish question>"}`.
+- **Spec:** `"nfa_line": "Sirf education ke liye"`, and the CTA `{"typed": "<KEYWORD, e.g. RULE>", "hint": "Add a comment...", "headline": "Comment mein likho RULE"}` (one keyword, no PDF/DM promise; the example video still used "Haan").
 - **Post caption:** English, with a comment CTA, "For education only. Not financial advice.", and trading hashtags with some for Hindi viewers (#tradinghindi #sharemarket #stockmarketindia, plus #forextrading #tradingpsychology ...).
 - **Example:** `examples/make_spec_revenge_hindi.py` and `examples/scenes_revenge_hindi.py` (Revenge Trading, 2026-12-21, dark look). Every other rule (Retention 7, dark look, toolbox, QA) applies as usual.
 
