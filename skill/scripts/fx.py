@@ -56,9 +56,9 @@ def lock_box(fr, t, cx, cy, t_open, label="?", answer="", v=1.0, w=420, h=300):
             p=min(v, qa), scale=s, rot=-4)
 
 
-def strike_swap(fr, t, cx, cy, old, new, t_strike, t_new, size=170, v=1.0):
+def strike_swap(fr, t, cx, cy, old, new, t_strike, t_new, size=170, v=1.0, new_col=None):
     """Number swap (ref C, 9/10): old value, a red strike-through draws across it, then the new
-    value slams in under it (green) and the old one fades to grey."""
+    value slams in under it (green, or new_col: red when the new value is worse) and the old one fades to grey."""
     f_old = tsprite(old, FNUM, size, L.RED if t < t_new else (150, 140, 130), pad=20)
     put(fr, f_old, cx, cy - (size * 0.55 if t >= t_new else 0), p=v, scale=0.62 if t >= t_new else 1.0)
     if t >= t_strike:
@@ -70,7 +70,7 @@ def strike_swap(fr, t, cx, cy, old, new, t_strike, t_new, size=170, v=1.0):
         put(fr, ln, cx, y, p=v, rot=-6)
     q, s = slam(t, t_new, 0.3)
     if q > 0:
-        put(fr, tsprite(new, FNUM, int(size * 1.15), L.GREEN, pad=20), cx, cy + size * 0.35, p=min(v, q), scale=s)
+        put(fr, tsprite(new, FNUM, int(size * 1.15), new_col or L.GREEN, pad=20), cx, cy + size * 0.35, p=min(v, q), scale=s)
 
 
 def rays(fr, t, cx, cy, t0, col, r=600, n=13, v=1.0):

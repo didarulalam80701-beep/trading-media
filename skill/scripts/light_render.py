@@ -144,7 +144,7 @@ def vis(t, a, b, fin=0.35, fout=0.28):
 
 
 def pill(num, text):
-    f = font(FB, 38)
+    f = font(FEB if text.isascii() else FB, 36 if text.isascii() else 38)  # Hinglish / English pill text: Latin font
     tw = int(f.getlength(text))
     w, h = tw + 130, 78
     c = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -522,11 +522,15 @@ class Scene:
         self.shield = self._shield()
         self.nfa = shadowed(badge("Not financial advice", (28, 35, 51) if LOOK != "dark" else (244, 238, 230),
                                   (255, 255, 255) if LOOK != "dark" else (24, 18, 14), FEB, 28, 22), 10, 6, 0.15)
-        self.nfa_bn = tsprite("শুধু শিক্ষার জন্য", FB, 30, GREY)
+        nl = spec.get("nfa_line", "শুধু শিক্ষার জন্য")  # e.g. "Sirf education ke liye" in a Hindi video
+        self.nfa_bn = tsprite(nl, FER if nl.isascii() else FB, 30, GREY)
         C = spec["cta"]
         cl = clusters(C["typed"])
-        self.typed = [tsprite("".join(cl[:k]), FB, 76, RED) if k else None for k in range(len(cl) + 1)]
-        self.cta_head = tsprite(C["headline"], FB, 58, INK)
+        tf = FEB if C["typed"].isascii() else FB
+        self.typed = [tsprite("".join(cl[:k]), tf, 76, RED) if k else None for k in range(len(cl) + 1)]
+        self.cta_head = tsprite(C["headline"], FEB if C["headline"].isascii() else FB, 58, INK)
+        hint = C.get("hint", "কমেন্ট লিখুন...")
+        self.cta_hint = tsprite(hint, FER if hint.isascii() else FBR, 44, (170, 170, 185))
 
     def _warn_card(self):
         c = card(300, 300, 70)
@@ -763,7 +767,7 @@ class Scene:
             c.alpha_composite(spr, (56, 127 - spr.height // 2))
             cx = 56 + spr.width
         else:
-            hint = tsprite("কমেন্ট লিখুন...", FBR, 44, (170, 170, 185))
+            hint = self.cta_hint
             c.alpha_composite(hint, (56, 127 - hint.height // 2))
             cx = 56
         if int(t * 3) % 2 == 0:
