@@ -34,3 +34,4 @@ Do every check. If one fails, fix it and check again. Never upload a video that 
 - [ ] Caption: curiosity line, comment CTA, "Not financial advice. শুধু শিক্ষার জন্য।", trading-only hashtags, no typos.
 - [ ] Right channels and right time (11:00 = all 3; 19:00 = Instagram + TikTok only). YouTube title under 100 characters.
 - [ ] After posting, get_post each post: status must be sent/scheduled, not error. Report any error to the owner.
+- [ ] Nothing on screen that does not help the viewer understand. No fx.structure_strip bottom bar (banned by the owner).

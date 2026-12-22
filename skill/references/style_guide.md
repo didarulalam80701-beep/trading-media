@@ -77,8 +77,9 @@ In a scene file never hard-code light colours (`(255,255,255)`, `(246,246,250)`,
 | Red full-screen flash | A | 8 | The danger moment (account $0, stop hit) | `spec["red_flashes"]`, max 2 |
 | `fx.confetti` | C | 8 | A win, "FREE", a correct answer | 1 |
 | `fx.eyes` viewer eyes (the people watching) | B | 9 | Hook: they gather; the mistake / the early answer: they walk off; the rehook: they come back. Pupils can look at the card (`look_at`) | 1 scene group (2-3 moments) |
-| `fx.structure_strip` film strip of the beats (HOOK · DELAY · REHOOK · PAYOFF, or the topic's own 3-5 steps) | B | 8 | Bottom of the screen (y 1830) from the hook to the payoff; hide it in the CTA scene | 1, through the video |
 | Many-path / simulation chart | C | 8 | Probability, backtest, "1000 traders" topics | when the topic needs it |
 | Voice waveform visual | A | 8 | A quote, a "call", a "what people say" line | 1 |
 
 Not used: 3D glossy icons (cannot be drawn well by code, 6/10), fake share/follow screens (7/10), any static hold over 3 s.
+
+**Banned:** `fx.structure_strip` (the bottom HOOK / 1 / 2 / 3 step bar). The owner rejected it on 2026-12-22: it means nothing to a viewer. Keep the bottom of the screen clean; the top progress bar and chapter bar already show progress.
