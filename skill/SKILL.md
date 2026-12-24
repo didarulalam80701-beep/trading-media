@@ -1,11 +1,11 @@
 ---
 name: trading-reel-video
-description: Make a 30-40 s vertical (1080x1920) Bangla trading-education reel in the owner's approved "clean light UI" style, with their talking anime character, blur-in Bangla captions with an English line, white UI cards (charts, checklists, comment box) and code-made sound. Use whenever the owner asks for a trading video, reel or short ("trading vdo banao", "aj er video", "notun reel"), for Instagram Reels or YouTube Shorts.
+description: Make a 30-60 s vertical (1080x1920) Bangla trading-education reel in the owner's approved "clean light UI" style, with their talking anime character, blur-in Bangla captions with an English line, white UI cards (charts, checklists, comment box) and code-made sound. Use whenever the owner asks for a trading video, reel or short ("trading vdo banao", "aj er video", "notun reel"), for Instagram Reels or YouTube Shorts.
 ---
 
 # Trading reel video
 
-This skill makes one finished MP4 per call, in the exact style the owner approved on 2026-12-17. Everything on screen is drawn by code (PIL + numpy + ffmpeg); ElevenLabs makes only the voice. Talk to the owner in Banglish (Bangla in Latin letters), short and concrete.
+This skill makes one finished MP4 per call, in the exact style the owner approved on 2026-12-17. Everything on screen is drawn by code (PIL + numpy + ffmpeg); Cartesia makes only the voice (owner's choice 2026-12-24; ElevenLabs is no longer used). Talk to the owner in Banglish (Bangla in Latin letters), short and concrete.
 
 Read `references/curiosity_playbook.md` before writing any script or voice prompt: every video must use a curiosity hook, open loops and voice tags. Read `references/style_guide.md` before writing a scene. It holds the look the owner chose, taken from their reference reel. Learn the style only; never copy another creator's text, character or video.
 
@@ -13,9 +13,9 @@ Read `references/curiosity_playbook.md` before writing any script or voice promp
 
 | Item | Value |
 |---|---|
-| Voice | ElevenLabs `B1MU7mrudiFRZQD7UoCS` (Neel), model `eleven_v4`, `generations_count` 1 |
+| Voice | Cartesia `sonic-3.6`, the owner's voice "My Voice 2" `31d18ddf-afe7-4789-b117-b0941cbf7fd4`, made one line at a time with `scripts/cartesia_voice.py` |
 | Language | Morning (11:00): Bangla voice and caption. Evening (19:00): Hindi voice, Hinglish caption (owner's 7-day test from 2026-12-22). English line under each caption group in both |
-| Length | 30-40 s, 70-90 spoken words |
+| Length | up to 60 s (owner 2026-12-24). Never speed the voice up with atempo |
 | Character | The owner's anime boy, `assets/avatar_src.jpg`, configured in `assets/avatar.json`. The mouth is drawn by code (the image has none), so he talks, blinks and nods |
 | Platforms | Instagram Reels, YouTube Shorts and TikTok, posted through Buffer (YouTube: 1 post a day) |
 | Topics | Beginner education, trading psychology, market news/recap, myths & mistakes |
@@ -46,7 +46,8 @@ Every video follows ALL of these at once. None is dropped to make room for anoth
 1. **Setup (once per container):** `bash scripts/setup.sh`. It installs Bangla fonts and checks Pillow raqm and ffmpeg.
 2. **Topic and script** (do "Topic and script first" below in full before any voice or scene work): pick a topic from the owner's request or that day's research. Write 70-90 Bangla words: a hook with a number or a mistake in the first line, one idea, one simple example, one rule, then end within 3 s of the payoff with the echo line and a one-keyword comment CTA ("কমেন্টে লিখুন RULE"; no PDF/DM promises). Write one English line per caption group (3-7 words a group).
 3. **Credits:** call `account_get_usage`. Free plan = 10,000 credits a month, and a 33 s video costs about 430.
-4. **Voice:** call `creative_generate_speech` once (`model_id` eleven_v4, the voice above, `generations_count` 1), then poll `creative_get_flow_run_status` until it is complete. Never call generate again to retry: each call is charged. Download `generation_links[0].fallback_download_url` (or `download_url`) to `<work>/voice.mp3`. The status result has word timestamps in `media[0].words`: use them as the word times. They are better than whisper for Bangla.
+4. **Voice:** write the lines to `lines.json` ([text, emotion, speed, volume, pause_after] each; emotion excited/angry/sad/scared/content, speed 0.98-1.15, volume 1.0-1.4, pause 0.25-0.5 s), then `python3 scripts/cartesia_voice.py lines.json <work> bn` (`hi` for Hindi). It writes `voice.mp3` (loudnorm -14) and `words.json` with the word times. The key is a network secret on api.cartesia.ai: send no auth header. The owner said the first try sounded like reading: write SPOKEN language (short lines, '!', '...', questions, talk to the viewer), give each line the emotion it needs, no ElevenLabs tags. Never speed the voice up. If Cartesia answers 402 or a quota error, skip the video and tell the owner. Example: `examples/voice_lines_ten_dollar.py`, `examples/make_spec_ten_dollar.py`, `examples/scenes_ten_dollar.py`.
+   **End line (owner 2026-12-24):** after the comment CTA, end with the Telegram line, Bangla "আমার সাথে trading শিখতে, আর একসাথে trading করতে... এখনই join করুন আমার Telegram community-তে! Link bio-তে দেওয়া আছে।" (Hindi: "मेरे साथ trading सीखने के लिए, और साथ में trading करने के लिए... अभी join करो मेरी Telegram community! Link bio में है।"), shown with the JOIN card scene (`join` in examples/scenes_ten_dollar.py) and the NFA badge. Add "Telegram community-তে join করুন, link bio-তে" to the IG/TikTok caption.
 5. **Spec:** copy `examples/make_spec_stoploss.py` into the work folder and edit it:
    - `words`: (text, start) from step 4, in your script's spelling.
    - `groups`: (first_index, end_index, "English line").
