@@ -6,7 +6,7 @@ Writes out_dir/voice.mp3 (loudnorm -14) and out_dir/words.json {"words": [[w, st
 The proxy adds the API key: send no auth header. Never speed the result up with atempo (owner rule)."""
 import base64, json, subprocess, sys, wave
 import numpy as np, requests
-VOICE = "31d18ddf-afe7-4789-b117-b0941cbf7fd4"  # My Voice 2
+VOICE = "e592441d-a3ff-4b1c-9e35-35cfdc2bdd93"  # My Voice3 (owner pick 2026-12-28)
 SR = 44100
 lines = json.load(open(sys.argv[1])); out_dir = sys.argv[2]; loc = sys.argv[3] if len(sys.argv) > 3 else "bn"
 def tts(text, emo, sp, vol):

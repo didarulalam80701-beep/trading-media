@@ -13,7 +13,7 @@ Read `references/curiosity_playbook.md` before writing any script or voice promp
 
 | Item | Value |
 |---|---|
-| Voice | Cartesia `sonic-3.6`, the owner's voice "My Voice 2" `31d18ddf-afe7-4789-b117-b0941cbf7fd4`, made one line at a time with `scripts/cartesia_voice.py` |
+| Voice | Cartesia `sonic-3.6`, the owner's voice "My Voice3" `e592441d-a3ff-4b1c-9e35-35cfdc2bdd93` (owner picked it 2026-12-28 over My Voice 2), made one line at a time with `scripts/cartesia_voice.py` |
 | Language | Morning (11:00): Bangla voice and caption. Evening (19:00): Hindi voice, Hinglish caption (owner's 7-day test from 2026-12-22). English line under each caption group in both |
 | Length | up to 60 s (owner 2026-12-24). Never speed the voice up with atempo |
 | Character | The owner's anime boy, `assets/avatar_src.jpg`, configured in `assets/avatar.json`. The mouth is drawn by code (the image has none), so he talks, blinks and nods |
@@ -88,7 +88,7 @@ If the owner gives a new picture: save it as `assets/avatar_src.jpg` (or point `
 
 The morning video stays Bangla. The evening video (Instagram + TikTok, 19:00) is Hindi, on the same accounts, for a 7-day test (2026-12-22 to 2026-12-28) that compares Hindi with Bangla. YouTube gets only the morning Bangla video. After the test, keep the evening in Hindi until the owner says otherwise.
 
-- **Voice:** the same Cartesia My Voice 2, `scripts/cartesia_voice.py lines.json <work> hi`. Write the script in Devanagari Hindi with English trading words in Latin letters (Stop Loss, Lot, Leverage).
+- **Voice:** the same Cartesia My Voice3, `scripts/cartesia_voice.py lines.json <work> hi`. Write the script in Devanagari Hindi with English trading words in Latin letters (Stop Loss, Lot, Leverage).
 - **Length:** up to 60 s. Never speed the voice up.
 - **On screen:** every caption token is Hinglish (Hindi in Latin letters), one token per voice word, so the word times map 1:1. The small English line goes under each group as usual. Pills, cards and stamps are in English or Hinglish (all ASCII, which the Latin fonts render).
 - **Spec:** `"nfa_line": "Sirf education ke liye"`, and the CTA `{"typed": "<KEYWORD, e.g. RULE>", "hint": "Add a comment...", "headline": "Comment mein likho RULE"}` (one keyword, no PDF/DM promise; the example video still used "Haan").
