@@ -1,5 +1,6 @@
 """Code-drawn flat cartoon characters for the channel. draw(spec, pose, face) -> RGBA image (600 x 1000 at scale 1)."""
 import math
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 MAIN = {"name": "Rafi", "skin": (241, 196, 150), "hair": (40, 30, 28), "hair_style": "spiky", "top": (38, 98, 214),
@@ -22,7 +23,7 @@ def _limb(d, a, b, w, col):
         d.ellipse((p[0] - w / 2, p[1] - w / 2, p[0] + w / 2, p[1] + w / 2), fill=col)
 
 
-def draw(c, pose="stand", face="normal", S=2, blink=False, talk=0.0):
+def draw(c, pose="stand", face="normal", S=2, blink=False, talk=0.0, full=False, rim=None, arm_ovr=None, phone=None, look=0.0, legs=None):
     W, H = 600 * S, 1000 * S
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -34,9 +35,10 @@ def draw(c, pose="stand", face="normal", S=2, blink=False, talk=0.0):
         _limb(d, s(170, 720), s(170, 880), 64 * S, c["pants"]); _limb(d, s(430, 720), s(430, 880), 64 * S, c["pants"])
         for x in (170, 430): d.rounded_rectangle(s(x - 50, 870, x + 46, 912), 20 * S, fill=c["shoes"])
     else:
-        for x in (262, 338):
-            _limb(d, s(x, 690), s(x, 905), 70 * S, c["pants"])
-            d.rounded_rectangle(s(x - 52, 892, x + 48, 940), 22 * S, fill=c["shoes"])
+        for j, x in enumerate((262, 338)):
+            fx = x + (legs[j] if legs else 0)
+            _limb(d, s(x, 690), s(fx, 905), 70 * S, c["pants"])
+            d.rounded_rectangle(s(fx - 52, 892, fx + 48, 940), 22 * S, fill=c["shoes"])
     # arms behind body for some poses are drawn after torso; define arm paths
     sh_l, sh_r = (205, 470), (395, 470)
     arms = {"stand": [(sh_l, (185, 590), (190, 690)), (sh_r, (415, 590), (410, 690))],
@@ -46,16 +48,25 @@ def draw(c, pose="stand", face="normal", S=2, blink=False, talk=0.0):
             "phone": [(sh_l, (200, 600), (280, 560)), (sh_r, (400, 600), (320, 560))],
             "sit": [(sh_l, (185, 580), (240, 650)), (sh_r, (415, 580), (360, 650))],
             "shrug": [(sh_l, (140, 560), (110, 470)), (sh_r, (460, 560), (490, 470))]}[pose]
+    if arm_ovr is not None:
+        arms = [(sh_l, arm_ovr[0][0], arm_ovr[0][1]), (sh_r, arm_ovr[1][0], arm_ovr[1][1])]
     # torso (hoodie)
     d.rounded_rectangle(s(200, 440, 400, 720), 70 * S, fill=c["top"])
     d.rounded_rectangle(s(232, 600, 368, 680), 30 * S, fill=c["top2"])  # pocket
     d.polygon([s(250, 445), s(300, 500), s(350, 445)], fill=c["top2"])  # collar
     if c["hair_style"] != "cap" and c["name"] != "Bariwala":
         d.line([s(285, 480), s(282, 540)], fill=(250, 250, 250), width=5 * S); d.line([s(315, 480), s(318, 540)], fill=(250, 250, 250), width=5 * S)
+    d.arc(s(215, 520, 300, 620), 100, 170, fill=c["top2"], width=5 * S); d.arc(s(300, 520, 385, 620), 10, 80, fill=c["top2"], width=5 * S)
+    d.rounded_rectangle(s(205, 690, 395, 720), 14 * S, fill=c["top2"])
     for (a, m, b) in arms:
         _limb(d, s(*a), s(*m), 52 * S, c["top"]); _limb(d, s(*m), s(*b), 48 * S, c["top"])
+        mx, my2 = m[0] + (b[0] - m[0]) * 0.78, m[1] + (b[1] - m[1]) * 0.78
+        d.ellipse(s(mx - 26, my2 - 26, mx + 26, my2 + 26), fill=c["top2"])
         d.ellipse(s(b[0] - 26, b[1] - 26, b[0] + 26, b[1] + 26), fill=c["skin"])
-    if pose == "phone":
+    if phone is not None:
+        px, py = phone
+        d.rounded_rectangle(s(px - 45, py - 60, px + 45, py + 60), 14 * S, fill=(30, 30, 40)); d.rounded_rectangle(s(px - 38, py - 52, px + 38, py + 52), 10 * S, fill=(60, 140, 240))
+    elif pose == "phone":
         d.rounded_rectangle(s(255, 470, 345, 590), 14 * S, fill=(30, 30, 40)); d.rounded_rectangle(s(262, 478, 338, 582), 10 * S, fill=(60, 140, 240))
     # neck + head
     d.rounded_rectangle(s(278, 400, 322, 460), 18 * S, fill=tuple(int(v * 0.9) for v in c["skin"]))
@@ -71,6 +82,8 @@ def draw(c, pose="stand", face="normal", S=2, blink=False, talk=0.0):
             pts.append((hx + r1 * math.cos(ang), hy - 30 - r1 * math.sin(ang) * 0.92))
         pts += [(hx + hr + 6, hy - 10), (hx + hr - 10, hy - 60), (hx + 30, hy - 72), (hx - 40, hy - 50), (hx - hr + 8, hy - 52)]
         d.polygon([s(*p) for p in pts], fill=c["hair"])
+        hl = tuple(min(255, v + 45) for v in c["hair"])
+        d.arc(s(hx - hr * 0.8, hy - hr * 1.15, hx + hr * 0.5, hy - hr * 0.2), 200, 260, fill=hl, width=10 * S)
     elif hs == "side":
         d.chord(s(hx - hr - 6, hy - hr - 20, hx + hr + 6, hy + 70), 180, 360, fill=c["hair"])
         d.polygon([s(hx - hr - 6, hy - 25), s(hx + 40, hy - 70), s(hx + hr + 6, hy - 25), s(hx + hr, hy - 80), s(hx - hr, hy - 80)], fill=c["hair"])
@@ -89,8 +102,11 @@ def draw(c, pose="stand", face="normal", S=2, blink=False, talk=0.0):
             d.ellipse(s(ex - er, ey - er * 1.2, ex + er, ey + er * 1.2), fill=(255, 255, 255))
             pr = 12 if face != "shock" else 9
             dy = 4 if face in ("worried", "sad") else 0
-            d.ellipse(s(ex - pr, ey - pr + dy, ex + pr, ey + pr + dy), fill=INK)
-            d.ellipse(s(ex - pr / 2 + 3, ey - pr + 2 + dy, ex + 2, ey - 2 + dy), fill=(255, 255, 255))
+            ir = pr + 5
+            ex2 = ex + look * 6
+            d.ellipse(s(ex2 - ir, ey - ir + dy, ex2 + ir, ey + ir + dy), fill=(120, 76, 44))
+            d.ellipse(s(ex2 - pr, ey - pr + dy, ex2 + pr, ey + pr + dy), fill=INK)
+            d.ellipse(s(ex2 - pr / 2 + 3, ey - pr + 2 + dy, ex2 + 2, ey - 2 + dy), fill=(255, 255, 255))
     brow = {"normal": (-6, 0), "happy": (-10, 0), "worried": (0, 14), "sad": (0, 12), "shock": (-18, 0), "angry": (0, -14)}[face]
     for sgn, ex in ((-1, hx - 44), (1, hx + 44)):
         inner = (ex - sgn * 20, ey - 40 + brow[0] - (brow[1] if sgn < 0 else brow[1]) * 0 - (brow[1] * -1 if face == "angry" else 0))
@@ -132,6 +148,17 @@ def draw(c, pose="stand", face="normal", S=2, blink=False, talk=0.0):
     ol = a.filter(ImageFilter.MaxFilter(2 * (4 * S) + 1))
     base = Image.new("RGBA", im.size, INK + (0,)); base.putalpha(ol)
     base.alpha_composite(im)
+    if rim:
+        col, side = rim
+        a2 = im.split()[3]
+        sh_px = 14 * S * (1 if side == "left" else -1)
+        moved = Image.new("L", im.size, 0); moved.paste(a2, (sh_px, 0))
+        edge = Image.fromarray(np.clip(np.asarray(a2, np.int16) - np.asarray(moved, np.int16), 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4 * S))
+        rl = Image.new("RGBA", im.size, col + (0,)); rl.putalpha(edge.point(lambda v: int(v * 0.5)))
+        im2 = im.copy(); im2.alpha_composite(rl)
+        base = Image.new("RGBA", im.size, INK + (0,)); base.putalpha(ol); base.alpha_composite(im2)
+    if full:
+        return base
     out = base.resize((600, 1000), Image.LANCZOS) if S > 1 else base
     return out
 

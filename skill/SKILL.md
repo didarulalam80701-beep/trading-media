@@ -44,6 +44,16 @@ Why: from 2026-12-24 Instagram reach fell to 1-3 a video and TikTok to 50-100 (t
 9. **Review every 3 days:** Buffer list_posts includeMetrics for IG + TikTok, per format; after 2 weeks do the best 2-3 formats more. Repost a flop after 5-7 days with a new hook.
 10. Retention 7, content rules, NFA line, Telegram end line + JOIN card, trading-only hashtags and AI labels stay as before.
 
+
+## Cartoon world style (owner approved 2026-12-28) - DEFAULT for every video from 2026-12-29
+
+Use examples/cartoon_v2 (README there) for BOTH slots, morning and evening, Bangla. It replaces the light/dark card look and the
+anime avatar for new videos. Story-led episodes of the series "DAY N/30: shunno theke trading" with Rafi and one villain per
+trading mistake (FOMO ghost, Leverage snake, ...). Each episode ends with a teaser of the next one, and the next post must be that
+episode. Growth rules still apply (first second shock + money number + movement, one mid CTA save, lime flip once at the twist,
+comment CTA, Telegram end line + JOIN + NFA). Improve one visible thing every day (new character, new place, better motion,
+new sound) and say what was improved in the note to the owner.
+
 ## All rules together (owner, 2026-12-21)
 
 Every video follows ALL of these at once. None is dropped to make room for another, and none is overused: each tool goes where it fits the beat.
