@@ -34,10 +34,11 @@ Why: from 2026-12-24 Instagram reach fell to 1-3 a video and TikTok to 50-100 (t
 
 1. **No fixed template.** Every day try a different format and rotate: (a) story/analogy with a code-drawn character (`/home/user/trading-channel/characters/chars.py` cast), (b) myth vs truth, (c) show the maths ("$10 diye shuru korle ashole ki hoy?"), (d) 3 mistakes/reasons (only sometimes, never two days running), (e) teach in 10 seconds ("bishwash hocche na? ekhoni dekhacchi"), (f) short meme 10-20 s, (g) a save-worthy list/checklist. Never the same format two posts in a row.
 2. **First 1 second:** movement + a big money number or a shock line on screen and in the first spoken word. No intro, no greeting.
-3. **Length 30-40 s** (memes 10-20 s). About 75-100 words. Never speed the voice up.
+3. **Length 30-40 s before the Telegram end line** (the end line adds about 8 s; memes 10-20 s). About 75-100 words. Never speed the voice up.
 4. **One language per account:** from 2026-12-29 both daily slots are BANGLA (the Hindi test ended 2026-12-28). Evening slot keeps the dark look.
 5. **Voice:** Cartesia My Voice3. Delivery like a storyteller: very short lines, 0.45-0.6 s pause before a reveal, fast in the story part, slow on the rule, loud on the hook, low on the mystery, questions to the viewer.
-6. **Music bed** under the voice (code-made, low, ducked under speech), plus sfx on key words.
+6. **Music bed** under the voice (code-made, low, ducked under speech), plus sfx on key words. Recipe: examples/music_bed.py, then the ffmpeg sidechain line in examples/before_after_bn/README.md.
+   **Before/after format** (owner liked it 2026-12-28): one change at a time with a glowing wipe line; example examples/before_after_bn/ (make_spec.py, ba_render.py, lines.json).
 7. **Mid-video CTA** once ("save kore rakho" or a comment word) besides the end CTA.
 8. **Series:** "Day N/30: shunno theke trading" tag on story/teach formats; each episode stands alone with a strong money hook and ends with the next episode's question.
 9. **Review every 3 days:** Buffer list_posts includeMetrics for IG + TikTok, per format; after 2 weeks do the best 2-3 formats more. Repost a flop after 5-7 days with a new hook.
