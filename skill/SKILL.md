@@ -71,6 +71,20 @@ language, length, content rules, NFA, Telegram end line or schedule.
 - Scheduled runs: nobody approves levels; judge the before/after yourself. Add the word(s) to references/upgrade_log.md and name them in
   the note to the owner (Banglish).
 
+
+## 60 fps + designed cover/thumbnail (owner order 2026-12-29: "shob shomoi korbe")
+
+- Render every video at 60 fps (fomo.py FPS = REEL_FPS env, default 60; Instagram, TikTok and Shorts accept at most 60, so never 90).
+  Render time doubles (about 4 min wall on 4 CPUs): plan for it.
+- Never let the platform pick a random frame as the cover. For every video design a cover by code (see
+  examples/cartoon_v2/ep02_leverage_snake/cover.py): episode background, Rafi with a strong face, the villain, 2-3 huge words
+  (money number + shock), a red money tag, DAY N/30 badge, episode name pill; nothing important near the bottom 15%.
+  Look at it at 360x640 before use.
+- Append the cover as the last 0.1 s of the video (after the NFA/JOIN scene; concat cover.mp4, mux audio with apad and -t total),
+  then set assets[].video.metadata.thumbnailOffset to (total - 0.06 s) in ms on Instagram and TikTok. The first second stays the hook.
+- YouTube: Buffer cannot upload a custom thumbnail. Make thumb_yt.jpg (1280x720) too; after the Short is live, try vidIQ
+  vidiq_update_video_thumbnail; if the channel is not connected there, tell the owner once.
+
 ## All rules together (owner, 2026-12-21)
 
 Every video follows ALL of these at once. None is dropped to make room for another, and none is overused: each tool goes where it fits the beat.

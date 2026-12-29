@@ -24,4 +24,5 @@ Run (in a new work folder):
   python3 audio.py && python3 fomo2.py spec.json out/ 4   (about 10 min CPU, 3 min wall)
   ffmpeg mix (voice delay 120 ms + sfx_all.wav + music.wav sidechain, loudnorm -14, -t duration): see the command in this README's history
     ffmpeg -y -i out/silent.mp4 -i voice.mp3 -i sfx_all.wav -i music.wav -filter_complex "[1:a]adelay=120|120,aformat=channel_layouts=stereo,apad[v];[2:a]aformat=channel_layouts=stereo[s];[3:a]volume=0.22,aformat=channel_layouts=stereo[m];[v]asplit[v1][v2];[m][v1]sidechaincompress=threshold=0.03:ratio=6:attack=20:release=400[md];[s][v2][md]amix=inputs=3:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -t <duration> out/final.mp4
+60 fps and a designed cover frame at the end: see SKILL.md "60 fps + designed cover".
 Length: story 30-35 s + teaser + Telegram line (about 45 s total). Never speed up the voice.

@@ -9,7 +9,8 @@ sys.path.insert(0, "/root/.claude/skills/trading-reel-video/scripts")
 from render import clusters  # noqa: E402
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-W, H, FPS = 1080, 1920, 30
+W, H = 1080, 1920
+FPS = int(os.environ.get("REEL_FPS", "60"))  # owner 2026-12-29: 60 fps (IG/TikTok/Shorts max)
 FD = "/root/.claude/skills/trading-reel-video/assets/fonts/"
 HEAD, BNF = FD + "Anton-Regular.ttf", FD + "AnekBangla-ExtraBold.ttf"
 INK = (28, 18, 22)
