@@ -23,7 +23,11 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "lion": 0.78, "mosquito": 0.9,
        "bull": 0.8, "rabbit": 0.8, "parrot": 0.8, "chameleon": 0.85, "turtle": 0.8, "shadow": 0.85, "detective": 0.85,
        "wick": 0.85, "doji": 0.8, "engulf": 0.8, "floor": 0.8, "wall": 0.8, "balloon": 0.85, "ruler": 0.85, "thermo": 0.8,
-       "gap": 0.85, "newsbomb": 0.85}
+       "gap": 0.85, "newsbomb": 0.85,
+       "hunter": 0.8, "masnake": 0.85, "cage": 0.8, "rock": 0.8, "moon": 0.85, "thief": 0.8, "wizard": 0.8, "jungle": 0.8,
+       "twins": 0.85, "shield": 0.8,
+       "leech": 0.8, "clock": 0.8, "fire": 0.8, "rocket": 0.75, "shovel": 0.75, "eraser": 0.8, "magnifier": 0.8,
+       "scissors": 0.75, "seesaw": 0.8, "mic": 0.75}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -36,7 +40,14 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "chameleon": "hue cycling", "turtle": "film grain + sepia", "shadow": "god rays (volumetric light)", "detective": "spotlight",
           "wick": "lens distortion (magnifier)", "doji": "split toning", "engulf": "radial zoom blur", "floor": "screen crack overlay",
           "wall": "rack focus (depth of field)", "balloon": "heat haze (wave displacement)", "ruler": "stroke draw-on",
-          "thermo": "color temperature grade (warm)", "gap": "frame hold stutter (time remap)", "newsbomb": "ticker tape crawl"}
+          "thermo": "color temperature grade (warm)", "gap": "frame hold stutter (time remap)", "newsbomb": "ticker tape crawl",
+          "hunter": "crosshair lock-on (tracking reticle)", "masnake": "frame blending (temporal echo)", "cage": "letterbox bars (cinematic crop)",
+          "rock": "camera drop bounce", "moon": "exposure drop (day-to-night grade)", "thief": "iris wipe", "wizard": "mirror symmetry (kaleidoscope)",
+          "jungle": "glitch blocks (datamosh)", "twins": "double exposure", "shield": "freeze frame",
+          "leech": "pixelate mosaic", "clock": "whip pan (directional motion blur)", "fire": "bloom glow",
+          "rocket": "light leak", "shovel": "tunnel vision (narrowing vignette)", "eraser": "duotone grade",
+          "magnifier": "tilt-shift (miniature blur)", "scissors": "slice slide (split transition)",
+          "seesaw": "dutch angle (tilted camera)", "mic": "TV static noise"}
 
 
 def fr(x):
@@ -353,6 +364,137 @@ def ticker(out, t, k=1.0):
     return np.asarray(im)
 
 
+def crosshair(out, k, t, cx=300, cy=1450):
+    im = Image.fromarray(out); d = ImageDraw.Draw(im)
+    r = int(260 - 130 * k); c = (255, 60, 60)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=c, width=8)
+    for a in range(4):
+        ang = a * math.pi / 2 + t * 0.8
+        d.line((cx + math.cos(ang) * r * 0.4, cy + math.sin(ang) * r * 0.4, cx + math.cos(ang) * r * 1.25, cy + math.sin(ang) * r * 1.25), fill=c, width=8)
+    return np.asarray(im)
+
+
+def letterbox(out, k):
+    a = out.copy(); h = int(330 * k)
+    if h > 0:
+        a[:h] = 0; a[H - h:] = 0
+    return a
+
+
+def exposure(out, k):
+    f = out.astype(np.float32) * (1 - 0.45 * k)
+    f[..., 2] = f[..., 2] + 40 * k
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
+def iris(out, k, cx=540, cy=1100):
+    r = int(80 + 1400 * k)
+    m = Image.new("L", (W, H), 0); ImageDraw.Draw(m).ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+    return (out * (np.asarray(m)[..., None] / 255)).astype(np.uint8)
+
+
+def mirror(out, k):
+    a = out.copy(); a[:, W // 2:] = out[:, :W // 2][:, ::-1]
+    return (out * (1 - k) + a * k).astype(np.uint8)
+
+
+def blocks(out, k, t):
+    a = out.copy(); rnd = np.random.RandomState(int(t * 30))
+    for _ in range(int(14 * k)):
+        x, y = rnd.randint(0, W - 200), rnd.randint(0, H - 120); w, h = rnd.randint(80, 300), rnd.randint(30, 120)
+        dx = rnd.randint(-120, 120); w = min(w, W - x); h = min(h, H - y)
+        src = out[y:y + h, max(0, min(W - w, x + dx)):max(0, min(W - w, x + dx)) + w]
+        a[y:y + h, x:x + w] = src[:, :, ::-1] if rnd.rand() < 0.3 else src
+    return a
+
+
+def double_exp(out, k):
+    b = np.roll(out, 90, axis=1)
+    return (out * (1 - 0.4 * k) + b * 0.4 * k).astype(np.uint8)
+
+
+def pixelate(out, k):
+    b = max(2, int(4 + 40 * k))
+    im = Image.fromarray(out).resize((W // b, H // b), Image.BILINEAR).resize((W, H), Image.NEAREST)
+    return np.asarray(im)
+
+
+def whip(out, k):
+    n = 6; sh = int(14 * k) + 1; a = out.astype(np.float32)
+    acc = sum(np.roll(a, i * sh, axis=1) for i in range(n)) / n
+    return np.roll(acc, int(60 * k), axis=1).astype(np.uint8)
+
+
+def bloom(out, k):
+    sm = Image.fromarray(out).resize((W // 8, H // 8), Image.BILINEAR)
+    b = np.asarray(sm.point(lambda v: max(0, v - 150) * 2).filter(ImageFilter.GaussianBlur(6)).resize((W, H), Image.BILINEAR)).astype(np.float32)
+    b[..., 2] *= 0.5
+    return np.clip(out.astype(np.float32) + b * 0.9 * k, 0, 255).astype(np.uint8)
+
+
+_YY = np.linspace(0, 1, H, dtype=np.float32)[:, None]; _XX = np.linspace(0, 1, W, dtype=np.float32)[None, :]
+
+
+def light_leak(out, k, t):
+    x0 = 0.15 + 0.25 * math.sin(t * 0.7); y0 = 0.25 + 0.2 * math.cos(t * 0.5)
+    g = np.exp(-(((_XX - x0) / 0.45) ** 2 + ((_YY - y0) / 0.35) ** 2))[..., None]
+    c = np.array([255, 120, 60], np.float32)
+    f = out.astype(np.float32)
+    return np.clip(f + (255 - f) * g * 0.95 * k * (c / 255), 0, 255).astype(np.uint8)
+
+
+def tunnel(out, k, cx=540, cy=1150):
+    r = np.sqrt(((_XX * W - cx) / W) ** 2 + ((_YY * H - cy) / W) ** 2)
+    edge = 0.95 - 0.5 * k
+    m = np.clip((r - edge) / 0.25, 0, 1)[..., None]
+    f = out.astype(np.float32) * (1 - 0.85 * m)
+    f[..., 0] += 40 * m[..., 0] * k
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
+def duotone(out, k, lo=(30, 40, 110), hi=(255, 200, 90)):
+    f = out.astype(np.float32); y = (0.3 * f[..., 0] + 0.59 * f[..., 1] + 0.11 * f[..., 2])[..., None] / 255
+    d = np.array(lo, np.float32) * (1 - y) + np.array(hi, np.float32) * y
+    return (f * (1 - k) + d * k).astype(np.uint8)
+
+
+def tilt_shift(out, k):
+    if k <= 0:
+        return out
+    bl = np.asarray(Image.fromarray(out).resize((W // 6, H // 6), Image.BILINEAR).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BILINEAR)).astype(np.float32)
+    m = np.clip((np.abs(_YY - 0.55) - 0.2) / 0.15, 0, 1)[..., None] * k
+    f = out.astype(np.float32) * (1 - m) + bl * m
+    f = (f - 128) * (1 + 0.15 * k) + 128  # punchier, toy-like contrast
+    f = np.clip(f, 0, 255).astype(np.uint8)
+    f[:420] = out[:420]; f[1640:] = out[1640:]  # headline + balance card stay sharp
+    return f
+
+
+def slice_slide(out, k):
+    a = out.copy(); o = int(120 * k); y = H // 2; y0 = 270  # badge strip stays put
+    if o:
+        a[y0:y, :W - o] = out[y0:y, o:]; a[y0:y, W - o:] = 20
+        a[y:, o:] = out[y:, :W - o]; a[y:, :o] = 20
+        a[y - 4:y + 4] = 255
+    return a
+
+
+def dutch(out, k):
+    ang = 5.0 * k; z = 1 + 0.12 * k
+    im = Image.fromarray(out).rotate(ang, resample=Image.BILINEAR)
+    w2, h2 = int(W * z), int(H * z)
+    im = im.resize((w2, h2), Image.BILINEAR).crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
+    return np.asarray(im)
+
+
+def static(out, k, t):
+    rng = np.random.default_rng(int(t * 600) % 100000)
+    nz = rng.integers(0, 255, (H // 4, W // 4), dtype=np.uint8).repeat(4, 0).repeat(4, 1)[..., None]
+    f = out.astype(np.float32) * (1 - 0.6 * k) + nz.astype(np.float32) * 0.6 * k
+    f[::6] *= 0.75
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
 class V5(M.V4):
     def __init__(self, spec):
         M.V4.__init__(self, spec)
@@ -456,8 +598,39 @@ class V5(M.V4):
             for bt in (B0["rev"], B0["loss1"], B0["loss2"]):
                 if 0 <= t - bt < 0.6:
                     t = bt + math.floor((t - bt) * 8) / 8
+        if self.vn == "shield" and B0:  # freeze frame on the first loss
+            if 0 <= t - B0["loss1"] < 0.6:
+                t = B0["loss1"] + 0.05
         out = M.V4.frame(self, t)
         n = self.vn; B = self.B
+        if n == "masnake" and B["rev"] <= t < B["flip"] and t - 0.25 > 0:
+            out = (out.astype(np.float32) * 0.6 + M.V4.frame(self, t - 0.25).astype(np.float32) * 0.4).astype(np.uint8)
+        if n == "shield" and 0 <= t - B["loss1"] < 0.6:
+            out = desat(out, 0.6); out = out.copy(); out[:18] = 255; out[-18:] = 255; out[:, :18] = 255; out[:, -18:] = 255
+        if n == "hunter" and B["rev"] <= t < B["flip"]:
+            out = crosshair(out, min(1, (t - B["rev"]) / 3.0), t)
+        if n == "cage" and B["rev"] <= t < B["flip"]:
+            out = letterbox(out, min(1, (t - B["rev"]) / 2.0))
+        if n == "rock":
+            for bt in (B["rev"], B["loss1"], B["loss2"]):
+                if 0 <= t - bt < 0.5:
+                    q = (t - bt) / 0.5; out = np.roll(out, int(60 * math.exp(-5 * q) * math.cos(q * 18)), axis=0)
+        if n == "moon" and B["rev"] <= t < B["flip"]:
+            out = exposure(out, min(1, (t - B["rev"]) / 0.8))
+        if n == "thief":
+            for bt in (B["rev"], B["esc"]):
+                if 0 <= t - bt < 0.5:
+                    out = iris(out, (t - bt) / 0.5)
+        if n == "wizard":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.45:
+                    out = mirror(out, 1 - (t - bt) / 0.45)
+        if n == "jungle":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.4:
+                    out = blocks(out, 1 - (t - bt) / 0.4, t)
+        if n == "twins" and B["rev"] <= t < B["flip"]:
+            out = double_exp(out, min(1, (t - B["rev"]) / 0.6))
         le = min(B["flip_end"] + 1.6, self.S["rule"][0] - 0.05)
         if self.E.get("helper") == "detective" and B["flip_end"] <= t < le:
             q = t - B["flip_end"]; k = min(1, q / 0.3) * min(1, (le - t) / 0.3)
@@ -532,6 +705,44 @@ class V5(M.V4):
                     a[:, o:, 0] = out[:, :W - o, 0] if o else a[:, :, 0]
                     a[:, :W - o, 2] = out[:, o:, 2] if o else a[:, :, 2]
                     out = a
+        if n == "leech":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.45:
+                    out = pixelate(out, 1 - (t - bt) / 0.45)
+        if n == "clock":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.35:
+                    out = whip(out, 1 - (t - bt) / 0.35)
+        if n == "fire" and B["rev"] <= t < B["flip"]:
+            out = bloom(out, min(1, (t - B["rev"]) / 0.6) * (0.75 + 0.25 * math.sin(t * 8)))
+        if n == "rocket" and B["rev"] <= t < B["flip"]:
+            out = light_leak(out, min(1, (t - B["rev"]) / 0.8), t)
+        if n == "shovel" and B["loss1"] - 0.2 <= t < B["flip"]:
+            out = tunnel(out, clamp((t - B["loss1"] + 0.2) / max(1.0, B["flip"] - B["loss1"])))
+        if n == "eraser" and B["rev"] <= t < B["flip"]:
+            out = duotone(out, 0.85 * min(1, (t - B["rev"]) / 0.6))
+        if n == "magnifier" and B["rev"] <= t < B["flip"]:
+            out = tilt_shift(out, min(1, (t - B["rev"]) / 0.6))
+        if n == "scissors":
+            for bt in (B["rev"], B["loss1"], B["loss2"]):
+                if 0 <= t - bt < 0.4:
+                    q = (t - bt) / 0.4
+                    out = slice_slide(out, math.sin(q * math.pi))
+        if n == "seesaw" and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            top = out[:270].copy(); out = dutch(out, k * (1 + 0.15 * math.sin(t * 2))); out = out.copy(); out[:270] = top
+        if n == "mic":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.3:
+                    out = static(out, 1 - (t - bt) / 0.3, t)
+        # slow push-in on the lime twist card so a long twist line never reads as a frozen frame
+        if B["flip"] <= t < B["flip_end"]:
+            q = (t - B["flip"]) / max(0.5, B["flip_end"] - B["flip"])
+            z = 1.0 + 0.07 * q
+            im = Image.fromarray(out); w2, h2 = int(W * z), int(H * z)
+            im = im.resize((w2, h2), Image.BILINEAR).crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
+            zo = np.array(im); zo[:270] = out[:270]  # keep badge + progress bar fixed
+            out = zo
         return out
 
     # ---------------- scenes
