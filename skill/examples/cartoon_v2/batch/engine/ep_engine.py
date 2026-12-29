@@ -39,7 +39,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "pumpballoon": 0.75, "blankmap": 0.8, "yawnclock": 0.8, "camera": 0.8, "signpost": 0.8, "octopair": 0.75,
        "mask": 0.8, "pingpong": 0.75, "dice": 0.8, "goldlock": 0.8,
        "hourglass": 0.8, "chilli": 0.75, "memo": 0.8, "wifi": 0.8, "trophy": 0.8, "yarn": 0.8, "giftbox": 0.8,
-       "tape": 0.8, "lamp": 0.8, "egomirror": 0.8}
+       "tape": 0.8, "lamp": 0.8, "egomirror": 0.8,
+       "blocktower": 0.75, "curtain": 0.8, "oldpaper": 0.8, "disguise": 0.8, "rumorbubble": 0.8, "rope": 0.8,
+       "spook": 0.8, "tailor": 0.8, "briefcase": 0.8, "bosscap": 0.75}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -82,7 +84,10 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "goldlock": "gold foil sheen",
           "hourglass": "echo trail (ghost copies)", "chilli": "heat wave distortion", "memo": "paper fold creases",
           "wifi": "signal loss (color bars + tearing)", "trophy": "sunburst rays", "yarn": "cross hatching",
-          "giftbox": "ribbon wipe", "tape": "measuring grid overlay", "lamp": "drifting smoke", "egomirror": "solarize"}
+          "giftbox": "ribbon wipe", "tape": "measuring grid overlay", "lamp": "drifting smoke", "egomirror": "solarize",
+          "blocktower": "rotation wobble", "curtain": "stage curtain frame", "oldpaper": "newsprint", "disguise": "channel swap",
+          "rumorbubble": "floating bubbles", "rope": "paper rip tear", "spook": "spectral glow", "tailor": "stitched seams",
+          "briefcase": "specular sheen sweep", "bosscap": "film noir"}
 
 
 # ---- FX for CASE 51-60
@@ -604,6 +609,123 @@ def solarize(out, k):
     s = np.where(f > thr, 255 - f, f)
     s = s * (1 + 0.35 * k)
     a = f * (1 - k) + s * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+
+_F9 = {}
+def tower_sway(out, k):
+    yy, xx = _grid(); a = 0.05 * k
+    cx, cy = W / 2, H * 0.95
+    sx = np.clip(cx + (xx - cx) * math.cos(a) + (yy - cy) * math.sin(a), 0, W - 1).astype(np.int32)
+    sy = np.clip(cy - (xx - cx) * math.sin(a) + (yy - cy) * math.cos(a), 0, H - 1).astype(np.int32)
+    return _keep(out[sy, sx], out)
+
+
+def stage_curtain(out, k, t):
+    if "sc" not in _F9:
+        x = np.arange(W, dtype=np.float32)[None, :]
+        fold = 0.55 + 0.45 * np.cos(x / 22.0) ** 2
+        _F9["sc"] = (x, fold)
+    x, fold = _F9["sc"]
+    wd = W * 0.22 * k * (1 + 0.04 * math.sin(t * 2))
+    m = ((x < wd) | (x > W - wd)).astype(np.float32)
+    m = np.repeat(m, H, 0)[:, :, None]
+    red = np.dstack([150 * fold, 25 * fold, 45 * fold]).repeat(H, 0) if False else np.stack([150 * fold, 25 * fold, 45 * fold], -1).repeat(H, 0)
+    f = out.astype(np.float32) * (1 - 0.25 * k) + 0 * m
+    a = f * (1 - m) + red * m
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def newsprint(out, k):
+    if "np" not in _F9:
+        y = np.arange(H, dtype=np.float32)[:, None]; x = np.arange(W, dtype=np.float32)[None, :]
+        _F9["np"] = (1 - 0.10 * ((y % 9) < 1.5)) * (1 - 0.18 * (np.abs(x - W / 2) < 2))
+    f = out.astype(np.float32); g = f.mean(2, keepdims=True)
+    paper = np.concatenate([g * 0.95 + 20, g * 0.88 + 16, g * 0.68 + 8], 2) * _F9["np"][:, :, None]
+    a = f * (1 - k) + paper * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def channel_swap(out, k):
+    f = out.astype(np.float32); sw = f[:, :, [2, 0, 1]]
+    a = f * (1 - k) + sw * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def bubble_float(out, k, t):
+    f = out.astype(np.float32); yy, xx = _grid()
+    rng = np.random.RandomState(95); m = np.zeros((H, W), np.float32)
+    for i in range(14):
+        bx = rng.uniform(60, W - 60); sp = rng.uniform(60, 140); r = rng.uniform(25, 70)
+        by = H - ((t * sp + rng.uniform(0, H)) % (H - 300)) - 40
+        d = np.sqrt((xx - bx) ** 2 + (yy - by) ** 2)
+        m += np.clip(1 - np.abs(d - r) / 5.0, 0, 1) + 0.12 * (d < r) + 0.5 * np.clip(1 - np.hypot(xx - bx + r * 0.4, yy - by + r * 0.4) / (r * 0.18), 0, 1)
+    m = np.clip(m, 0, 1)[:, :, None] * k
+    tint = np.array([235, 245, 255], np.float32)
+    a = f * (1 - 0.6 * m) + tint * 0.6 * m
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def rip_tear(out, k):
+    if "rt" not in _F9:
+        x = np.arange(W)
+        _F9["rt"] = (H * 0.58 + 26 * np.sin(x / 17.0) + 14 * np.sin(x / 5.3)).astype(np.int32)
+    edge = _F9["rt"]; sh = int(60 * k); a = out.copy()
+    if sh > 0:
+        yy = np.arange(H)[:, None]
+        below = yy >= edge[None, :] + sh
+        src = np.clip(yy - sh, 0, H - 1)
+        a = np.where(below[:, :, None], out[src, np.arange(W)[None, :]], out)
+        gap = (yy >= edge[None, :]) & (yy < edge[None, :] + sh)
+        a = np.where(gap[:, :, None], np.array([25, 18, 15], np.uint8), a)
+    return _keep(a, out)
+
+
+def spectral_glow(out, k, t):
+    f = out.astype(np.float32)
+    g = np.roll(f, -int(18 + 6 * math.sin(t * 3)), 0)
+    sm = g[::4, ::4]; sm = np.repeat(np.repeat(sm, 4, 0), 4, 1)[:H, :W]
+    ghost = sm.mean(2, keepdims=True) * np.array([0.8, 0.95, 1.25], np.float32) + 30
+    a = f * (1 - 0.35 * k) + np.maximum(f, ghost) * 0.35 * k
+    a = a * (1 - 0.12 * k) + np.array([10, 20, 45], np.float32) * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def stitching(out, k):
+    if "st" not in _F9:
+        y = np.arange(H)[:, None]; x = np.arange(W)[None, :]
+        m = np.zeros((H, W), np.float32)
+        for b in (40, 70):
+            dash_h = ((y // 22) % 2 == 0); dash_v = ((x // 22) % 2 == 0)
+            m += ((np.abs(x - b) < 3) | (np.abs(x - (W - b)) < 3)) * dash_h
+            m += ((np.abs(y - (H - b)) < 3)) * dash_v
+        for c in (W // 3, 2 * W // 3):
+            m += (np.abs(x - c) < 2) * ((y // 30) % 2 == 0) * 0.6
+        _F9["st"] = np.clip(m, 0, 1)
+    m = _F9["st"][:, :, None] * k
+    a = out.astype(np.float32) * (1 - m) + np.array([250, 220, 120], np.float32) * m
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def sheen_sweep(out, p, k):
+    yy, xx = _grid()
+    c = -400 + (W + H * 0.5 + 800) * p
+    d = (xx + yy * 0.5) - c
+    m = (np.exp(-(d / 60.0) ** 2) + 0.4 * np.exp(-((d - 130) / 25.0) ** 2))[:, :, None] * k
+    a = out.astype(np.float32) * (1 + 0.6 * m) + 120 * m
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def noir(out, k):
+    if "nr" not in _F9:
+        yy, xx = _grid()
+        band = 0.55 + 0.45 * (((xx * 0.6 + yy) // 70) % 2)
+        v = 1 - 0.55 * (((xx - W / 2) / (W * 0.7)) ** 2 + ((yy - H / 2) / (H * 0.7)) ** 2)
+        _F9["nr"] = (band * np.clip(v, 0.2, 1))[:, :, None]
+    f = out.astype(np.float32); g = f.mean(2, keepdims=True)
+    g = np.clip((g - 128) * 1.6 + 118, 0, 255) * _F9["nr"]
+    a = f * (1 - k) + np.repeat(g, 3, 2) * k
     return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
 
 
@@ -1574,6 +1696,17 @@ class V5(M.V4):
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"chilli": lambda: heat_wave(out, k, t), "memo": lambda: paper_fold(out, 0.9 * k), "yarn": lambda: cross_hatch(out, 0.8 * k),
                    "lamp": lambda: smoke(out, 0.9 * k, t), "egomirror": lambda: solarize(out, 0.5 * k)}[n]()
+        if n in ("blocktower", "disguise", "rope", "briefcase"):
+            ln = {"blocktower": 0.8, "disguise": 0.6, "rope": 0.7, "briefcase": 0.8}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"blocktower": lambda: tower_sway(out, q * math.sin((t - bt) * 18)), "disguise": lambda: channel_swap(out, 0.8 * q),
+                           "rope": lambda: rip_tear(out, q), "briefcase": lambda: sheen_sweep(out, (t - bt) / ln, q)}[n]()
+        if n in ("curtain", "oldpaper", "rumorbubble", "spook", "tailor", "bosscap") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"curtain": lambda: stage_curtain(out, k, t), "oldpaper": lambda: newsprint(out, 0.75 * k), "rumorbubble": lambda: bubble_float(out, k, t),
+                   "spook": lambda: spectral_glow(out, 0.8 * k, t), "tailor": lambda: stitching(out, 0.85 * k), "bosscap": lambda: noir(out, 0.75 * k)}[n]()
         if n in ("kettle", "phone", "snowman") and B["rev"] <= t < B["flip"]:
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"kettle": lambda: thermal(out, 0.8 * k), "phone": lambda: matrix_rain(out, 0.85 * k, t),
@@ -1731,7 +1864,7 @@ def build_spec(ep_dir):
     B = {k: TA(v) for k, v in an.items()}
     B["flip"] = B["flip"] - 0.05
     B["flip_end"] = B["flip_end"] + 0.45
-    B["save"] = T(segs[6]); B["comment"] = TA([10, "কমেন্টে"]); B["typed"] = TA([10, "হ্যাঁ"]) - 0.1; B["typed_end"] = B["typed"] + 0.45
+    B["save"] = T(segs[6]); B["comment"] = TA([10, "কমেন্টে"]); B["typed"] = (TA([10, "হ্যাঁ"]) - 0.1) if any("হ্যাঁ" in x[0] for x in w[segs[10]:segs[11]]) else B["comment"] + 0.6; B["typed_end"] = B["typed"] + 0.45
     B["j_now"] = TA([12, "এখনই"]); B["j_link"] = TA([12, "Link"])
     st = lambda n: S[n][0]
     R = lambda t, pose, face, x, by, sc, **k: dict(t=round(t, 3), pose=pose, face=face, x=x, by=by, sc=sc, **k)
@@ -1779,7 +1912,7 @@ def build_spec(ep_dir):
               Hd(B["save"], "SAVE করুন!", "yellow", 190),
               Hd(B["flip"], E["twist"], "ink", 135, y=900), Hd(B["flip_end"], E["twist"], "green", 130),
               Hd(T(segs[10]), E["cta_head"], "yellow", 120), Hd(B["comment"], "কমেন্টে লিখুন!", "yellow", 160),
-              Hd(B["comment"] + 0.6, "হ্যাঁ অথবা না", "white", 110, "sub"),
+              Hd(B["comment"] + 0.6, E.get("comment_sub", "হ্যাঁ অথবা না"), "white", 110, "sub"),
               Hd(T(segs[11]), "পরের পর্বে...", "white", 160), Hd(B["nextv"], E["next_name"] + "!", "red", 170),
               Hd(B["nextv"] + 0.3, E.get('next_sub', f"DAY {E['day'] + 1}"), "white", 110, "sub"),
               Hd(T(segs[12]), "আমার সাথে শিখুন", "white", 140), Hd(B["j_now"], "JOIN করুন!", "yellow", 190)]

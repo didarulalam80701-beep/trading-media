@@ -112,3 +112,8 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | CASE62 | 2027-02-12 11:00 +06 | 3dd47364-5119-49f7-95c1-b257da31309a | rev 4d6c4474-5ad44118-c6f6bbaf | IG+TT scheduled | YT pub d1db39dc-11ae-45ad-9058-6484ae41687c pending |
 | CASE63 | 2027-02-12 19:00 +06 | 6ea748e9-53c2-49a3-88f5-d23c5f1dfb08 | rev a7b467e6-cb488355-f295beb8 | IG+TT scheduled | YT pub 6f947b9e-1194-44c8-bf40-5f38330ba0e1 pending |
 | CASE64 | 2027-02-13 11:00 +06 | bd11122d-a134-422e-8144-3fae453e88e2 | rev 9d4adb40-b3862bfc-e9a26abd | IG+TT scheduled | YT pub 9c5d4128-379c-45e7-b622-926cb1fbd569 pending |
+| CASE65 | 2027-02-13 19:00 +06 | 95539481-5ffe-4e03-b2be-99c3f1accd76 | rev 66373f27-69e2028f-fb55a7a3 | IG+TT scheduled | YT pub 889fc15b-33ed-4e90-93bf-3d264e5bea8c pending |
+| CASE66 | 2027-02-14 11:00 +06 | 3d09afa0-030f-4122-8c25-5187ef05e3a8 | rev 80f69df7-be85d35d-d4c640b1 | IG+TT scheduled | YT pub 6b4a4e9f-d80e-4c92-a163-3830e27ff157 pending |
+| CASE67 | 2027-02-14 19:00 +06 | 6ac99d9b-7a2f-4c98-be74-783e1776294d | rev 1a13c35e-b0280349-e922d0d3 | IG+TT scheduled | YT pub 2d8cfd5b-4829-4acf-99ea-fa78551e41fd pending |
+| CASE68 | 2027-02-15 11:00 +06 | 631154bd-e2fb-4a25-81f7-0fcab81fb5f1 | rev 29751e5f-70a69cc5-a407cb5e | IG+TT scheduled | YT pub 52bd7450-df7e-4318-ad65-1425ae5c8095 pending |
+| CASE69 | 2027-02-15 19:00 +06 | 9de84d66-baab-459d-a22b-8c16a16ab29b | rev 06e55ad5-12312ffe-131688e0 | IG+TT scheduled | YT pub 35f62626-6d9e-4e22-a189-818b411f6593 pending |
