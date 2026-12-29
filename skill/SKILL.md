@@ -54,6 +54,23 @@ episode. Growth rules still apply (first second shock + money number + movement,
 comment CTA, Telegram end line + JOIN + NFA). Improve one visible thing every day (new character, new place, better motion,
 new sound) and say what was improved in the note to the owner.
 
+
+## any-idea upgrades (owner approved 2026-12-29)
+
+Every run: if /root/.claude/skills/any-idea is missing, run `bash scripts/setup_any_idea.sh` (if it fails, carry on with the normal pipeline).
+It serves the rule "improve one visible thing every day" inside the cartoon world style; it never changes the look, Rafi, voice,
+language, length, content rules, NFA, Telegram end line or schedule.
+- ADD mode on the cartoon_v2 code: look at a preview frame, list the graphics/motion words already used (see references/upgrade_log.md),
+  pick 1-2 NEW words that change the most on a phone (anticipation, overshoot, smear frames, rim light, volumetric beam, bloom,
+  depth of field, particles, motion trails...), build them in the PIL code, compare the same frame before/after, keep only if visible.
+- Optional: one three.js shot per video (money or chart moment, or a background plate) with
+  `ANY_IDEA_BROWSER=/root/.local/bin/headless-shell-anyidea python3 /root/.claude/skills/any-idea/scripts/render.py WORK --seconds N`
+  (copy assets/template with vendor/ to WORK first), composited UNDER Rafi, headlines and cards. No Bangla text or sound in it. CPU only:
+  test with short stills; skip if slow.
+- Before the final render: its "find the 5 worst faults" self-review, plus qa_checklist.md.
+- Scheduled runs: nobody approves levels; judge the before/after yourself. Add the word(s) to references/upgrade_log.md and name them in
+  the note to the owner (Banglish).
+
 ## All rules together (owner, 2026-12-21)
 
 Every video follows ALL of these at once. None is dropped to make room for another, and none is overused: each tool goes where it fits the beat.
