@@ -2040,3 +2040,227 @@ def glasses(lay, cx, cy, sc, t, mood="evil", sil=0.0):
 
 VIL.update({"kite": kite, "donut": donut, "tollgate": tollgate, "kettle": kettle, "spring": spring, "phone": phone,
             "revdoor": revdoor, "snowman": snowman, "rulebook": rulebook, "glasses": glasses})
+
+
+# ---------------- CASE 71-80
+def pumpballoon(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 71 'ফোলানো বেলুন' (fake breakout: pokes above the level, then deflates)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    p = 0.5 + 0.5 * math.sin(t * 2.0); R = (170 + 45 * p) * sc
+    by = cy - 60 * sc - 20 * sc * p
+    d.line((cx, by + R * 1.05, cx + 25 * sc * math.sin(t * 3), cy + 300 * sc), fill=o, width=lw(sc, 6))
+    if not s:
+        d.line((cx - 260 * sc, cy - 150 * sc, cx + 260 * sc, cy - 150 * sc), fill=(255, 255, 255, 230), width=lw(sc, 8))
+    d.ellipse((cx - R * 0.9, by - R, cx + R * 0.9, by + R), fill=col((240, 70, 90), s), outline=o, width=lw(sc, 10))
+    d.polygon([(cx - 22 * sc, by + R + 18 * sc), (cx + 22 * sc, by + R + 18 * sc), (cx, by + R - 6 * sc)], fill=col((200, 50, 70), s), outline=o)
+    if not s:
+        d.ellipse((cx - R * 0.55, by - R * 0.75, cx - R * 0.25, by - R * 0.35), fill=(255, 255, 255, 170))
+        for k in range(3):
+            a = t * 6 + k * 2.1; x = cx + (R + 30 * sc) * math.cos(a); y = by + (R + 30 * sc) * math.sin(a)
+            d.text((x, y), "~", font=font(HEAD, max(8, int(46 * sc))), fill=(255, 255, 255, 200), anchor="mm")
+    _face(d, cx, by - 20 * sc, sc, mood, s, w=26, r=17, dx=55)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "BREAKOUT?", o)
+
+
+def blankmap(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 72 'ফাঁকা ম্যাপ' (trading with no plan)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 3)
+    _limbs(d, cx, cy, sc, t, o, 210, 0, 230, s)
+    w, h = 230 * sc, 250 * sc; f = 12 * sc * math.sin(t * 4)
+    xs = [cx - w, cx - w / 3, cx + w / 3, cx + w]
+    for i in range(3):
+        dy = f if i % 2 else -f
+        d.polygon([(xs[i], cy - h + dy), (xs[i + 1], cy - h - dy), (xs[i + 1], cy + h - dy), (xs[i], cy + h + dy)],
+                  fill=col((245, 230, 190) if i % 2 == 0 else (230, 210, 165), s), outline=o)
+    d.rectangle((cx - w, cy - h - abs(f), cx + w, cy + h + abs(f)), outline=o, width=lw(sc, 10))
+    if not s:
+        for k in range(5):
+            x0 = cx - w * 0.8 + k * w * 0.38; y0 = cy + 130 * sc + 20 * sc * math.sin(k * 1.7)
+            d.line((x0, y0, x0 + 40 * sc, y0 - 10 * sc), fill=(150, 120, 90, 200), width=lw(sc, 6))
+        d.text((cx + w * 0.55, cy + 150 * sc), "?", font=font(HEAD, max(8, int(110 * sc))), fill=(220, 60, 60, 255), anchor="mm", stroke_width=lw(sc, 4), stroke_fill=o)
+    _face(d, cx, cy - 90 * sc, sc, mood, s, w=26, r=17, dx=55)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "NO PLAN", o)
+
+
+def yawnclock(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 73 'হাই তোলা ঘড়ি' (boredom trading)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 6 * sc * math.sin(t * 1.5); R = 220 * sc
+    _limbs(d, cx, cy, sc, t * 0.5, o, 200, 40, 210, s)
+    for sgn in (-1, 1):
+        bx = cx + sgn * 150 * sc; d.ellipse((bx - 70 * sc, cy - R - 80 * sc, bx + 70 * sc, cy - R + 40 * sc), fill=col((240, 200, 60), s), outline=o, width=lw(sc, 8))
+    d.ellipse((cx - R, cy - R, cx + R, cy + R), fill=col((250, 245, 230), s), outline=o, width=lw(sc, 12))
+    if not s:
+        for k in range(12):
+            a = k * math.pi / 6; r0, r1 = R * 0.82, R * 0.92
+            d.line((cx + r0 * math.sin(a), cy - r0 * math.cos(a), cx + r1 * math.sin(a), cy - r1 * math.cos(a)), fill=o, width=lw(sc, 6))
+        a1 = t * 0.3; a2 = t * 1.6
+        d.line((cx, cy, cx + R * 0.45 * math.sin(a1), cy - R * 0.45 * math.cos(a1)), fill=o, width=lw(sc, 10))
+        d.line((cx, cy, cx + R * 0.7 * math.sin(a2), cy - R * 0.7 * math.cos(a2)), fill=(220, 60, 60, 255), width=lw(sc, 6))
+        for k in range(3):
+            q = fr(t * 0.4 + k / 3); zx = cx + (150 + 80 * q) * sc; zy = cy - (200 + 160 * q) * sc
+            d.text((zx, zy), "Z", font=font(HEAD, max(8, int((40 + 30 * q) * sc))), fill=(150, 200, 255, int(255 * (1 - q))), anchor="mm")
+    yw = 0.5 + 0.5 * math.sin(t * 1.3)
+    eyes(d, cx, cy - 60 * sc, sc, "sad" if mood == "evil" else mood, 55, 0, 17, sil=s)
+    if not s:
+        d.ellipse((cx - 35 * sc, cy + 30 * sc, cx + 35 * sc, cy + (50 + 60 * yw) * sc), fill=(90, 30, 40, 255), outline=o, width=lw(sc, 5))
+        _lab(d, cx, cy + 330 * sc, sc, "SO BORED...", o)
+
+
+def camera(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 74 'ঝলকানো ক্যামেরা' (show-off trading for screenshots)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 3)
+    _limbs(d, cx, cy, sc, t, o, 230, 0, 170, s)
+    d.rounded_rectangle((cx - 250 * sc, cy - 170 * sc, cx + 250 * sc, cy + 170 * sc), int(30 * sc), fill=col((60, 60, 75), s), outline=o, width=lw(sc, 10))
+    d.rounded_rectangle((cx - 130 * sc, cy - 230 * sc, cx + 20 * sc, cy - 160 * sc), int(12 * sc), fill=col((60, 60, 75), s), outline=o, width=lw(sc, 8))
+    fl = max(0.0, math.sin(t * 2.5)) ** 8
+    d.rectangle((cx + 120 * sc, cy - 150 * sc, cx + 210 * sc, cy - 100 * sc), fill=col((255, 255, int(200 + 55 * fl)), s), outline=o, width=lw(sc, 5))
+    d.ellipse((cx - 115 * sc, cy - 115 * sc, cx + 115 * sc, cy + 115 * sc), fill=col((40, 40, 55), s), outline=o, width=lw(sc, 10))
+    if not s:
+        d.ellipse((cx - 80 * sc, cy - 80 * sc, cx + 80 * sc, cy + 80 * sc), fill=(70, 120, 200, 255), outline=o, width=lw(sc, 6))
+        if fl > 0.2:
+            for k in range(8):
+                a = k * math.pi / 4; r0, r1 = 70 * sc, (70 + 160 * fl) * sc
+                d.line((cx + 165 * sc + r0 * math.cos(a), cy - 125 * sc + r0 * math.sin(a), cx + 165 * sc + r1 * math.cos(a), cy - 125 * sc + r1 * math.sin(a)), fill=(255, 250, 180, int(255 * fl)), width=lw(sc, 7))
+    eyes(d, cx, cy - 5 * sc, sc, mood, 38, 0, 15, sil=s)
+    if not s:
+        mouth(d, cx, cy + 205 * sc, sc, mood, 26)
+        _lab(d, cx, cy + 330 * sc, sc, "SCREENSHOT!", o)
+
+
+def signpost(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 75 'দুই-মুখো সাইনবোর্ড' (divergence: price up, RSI down)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    sw = 6 * math.sin(t * 2)
+    d.rectangle((cx - 18 * sc, cy - 260 * sc, cx + 18 * sc, cy + 300 * sc), fill=col((150, 105, 60), s), outline=o, width=lw(sc, 6))
+    up = [(-20, -230), (240, -230), (300, -180), (240, -130), (-20, -130)]
+    dn = [(20, -60), (-240, -60), (-300, -10), (-240, 40), (20, 40)]
+    d.polygon(P(cx, cy + sw * sc, sc, up), fill=col((60, 190, 110), s), outline=o, width=lw(sc, 8))
+    d.polygon(P(cx, cy - sw * sc, sc, dn), fill=col((230, 80, 80), s), outline=o, width=lw(sc, 8))
+    if not s:
+        d.text((cx + 120 * sc, cy - 180 * sc + sw * sc), "PRICE", font=font(HEAD, max(8, int(46 * sc))), fill=(255, 255, 255, 255), anchor="mm", stroke_width=lw(sc, 3), stroke_fill=o)
+        d.text((cx - 130 * sc, cy - 10 * sc - sw * sc), "RSI", font=font(HEAD, max(8, int(46 * sc))), fill=(255, 255, 255, 255), anchor="mm", stroke_width=lw(sc, 3), stroke_fill=o)
+    d.ellipse((cx - 120 * sc, cy + 60 * sc, cx + 120 * sc, cy + 280 * sc), fill=col((250, 220, 120), s), outline=o, width=lw(sc, 9))
+    _face(d, cx, cy + 140 * sc, sc, mood, s, w=24, r=16, dx=48)
+    if not s:
+        _lab(d, cx, cy + 340 * sc, sc, "UP OR DOWN?", o)
+
+
+def octopair(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 76 'অনেক হাতের অক্টোপাস' (too many pairs open at once)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 10 * sc * math.sin(t * 2.5)
+    labs = ["EUR", "GBP", "AUD", "NZD", "CAD", "JPY"]
+    for k in range(6):
+        a = math.pi * (0.12 + 0.76 * k / 5)
+        pts = []
+        for j in range(7):
+            r = (120 + 45 * j) * sc; w = 0.25 * math.sin(t * 3 + k + j * 0.6)
+            pts.append((cx - r * math.cos(a + w * j / 6), cy + 40 * sc + r * math.sin(a + w * j / 6) * 0.75))
+        d.line(pts, fill=col((170, 90, 200), s), width=lw(sc, 34)); d.line(pts, fill=o, width=lw(sc, 4))
+        if not s:
+            ex, ey = pts[-1]
+            d.rounded_rectangle((ex - 42 * sc, ey - 22 * sc, ex + 42 * sc, ey + 22 * sc), int(8 * sc), fill=(255, 255, 255, 255), outline=o, width=lw(sc, 4))
+            d.text((ex, ey), labs[k], font=font(HEAD, max(8, int(28 * sc))), fill=INK + (255,), anchor="mm")
+    d.ellipse((cx - 190 * sc, cy - 260 * sc, cx + 190 * sc, cy + 110 * sc), fill=col((185, 100, 215), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for k in range(4):
+            d.ellipse((cx + (-110 + 70 * k) * sc, cy - 200 * sc, cx + (-80 + 70 * k) * sc, cy - 170 * sc), fill=(220, 160, 240, 255))
+    _face(d, cx, cy - 110 * sc, sc, mood, s, w=26, r=17, dx=58)
+    if not s:
+        _lab(d, cx, cy + 340 * sc, sc, "ALL USD!", o)
+
+
+def mask(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 77 'দুই মুখোশ' (demo calm vs real-money emotions)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 2.2); r = 4 * math.sin(t * 1.6)
+    d.line((cx, cy + 180 * sc, cx, cy + 300 * sc), fill=o, width=lw(sc, 12))
+    for sgn, c, lab in ((-1, (90, 170, 240), "DEMO"), (1, (240, 90, 90), "REAL")):
+        mx = cx + sgn * 120 * sc; my = cy + sgn * r * sc
+        d.ellipse((mx - 140 * sc, my - 190 * sc, mx + 140 * sc, my + 170 * sc), fill=col(c, s), outline=o, width=lw(sc, 10))
+        if not s:
+            d.text((mx, my + 120 * sc), lab, font=font(HEAD, max(8, int(36 * sc))), fill=(255, 255, 255, 255), anchor="mm", stroke_width=lw(sc, 3), stroke_fill=o)
+    if not s:
+        # demo: calm smile ; real: scared
+        eyes(d, cx - 120 * sc, cy - 60 * sc - r * sc, sc, "laugh", 45, 0, 14, sil=s)
+        mouth(d, cx - 120 * sc, cy + 30 * sc - r * sc, sc, "laugh", 22)
+        eyes(d, cx + 120 * sc, cy - 60 * sc + r * sc, sc, mood, 45, 0, 14, sil=s)
+        mouth(d, cx + 120 * sc, cy + 30 * sc + r * sc, sc, "sad" if mood == "evil" else mood, 22)
+        _lab(d, cx, cy + 340 * sc, sc, "SAME TRADER?", o)
+
+
+def pingpong(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 78 'লাফানো পিং-পং বল' (flip-flopping buy/sell after every loss)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    ph = math.sin(t * 3.2); bx = cx + 170 * sc * ph; by = cy - 40 * sc - 140 * sc * abs(math.cos(t * 3.2))
+    for sgn, c, lab in ((-1, (230, 70, 70), "SELL"), (1, (60, 180, 100), "BUY")):
+        px = cx + sgn * 300 * sc
+        d.line((px, cy + 60 * sc, px, cy + 230 * sc), fill=col((150, 105, 60), s), width=lw(sc, 22))
+        d.ellipse((px - 75 * sc, cy - 110 * sc, px + 75 * sc, cy + 80 * sc), fill=col(c, s), outline=o, width=lw(sc, 8))
+        if not s:
+            d.text((px, cy - 15 * sc), lab, font=font(HEAD, max(8, int(36 * sc))), fill=(255, 255, 255, 255), anchor="mm", stroke_width=lw(sc, 3), stroke_fill=o)
+    if not s:
+        for k in range(1, 4):
+            q = ph - 0.12 * k * (1 if math.cos(t * 3.2) > 0 else -1)
+            gx = cx + 170 * sc * q
+            d.ellipse((gx - 30 * sc, by - 30 * sc, gx + 30 * sc, by + 30 * sc), fill=(255, 255, 255, 60 // k))
+    R = 140 * sc
+    d.ellipse((bx - R, by - R, bx + R, by + R), fill=col((250, 160, 60), s), outline=o, width=lw(sc, 10))
+    _face(d, bx, by - 30 * sc, sc, mood, s, w=22, r=15, dx=45)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "FLIP IT!", o)
+
+
+def dice(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 79 'গড়ানো পাশা' (random lot size every trade)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    a = 0.25 * math.sin(t * 2.4); cy += 15 * sc * abs(math.sin(t * 2.4))
+    _limbs(d, cx, cy, sc, t, o, 200, 20, 200, s)
+    S = 210 * sc
+    cs = [(-S, -S), (S, -S), (S, S), (-S, S)]
+    pts = [(cx + x * math.cos(a) - y * math.sin(a), cy - 40 * sc + x * math.sin(a) + y * math.cos(a)) for x, y in cs]
+    d.polygon(pts, fill=col((250, 250, 245), s), outline=o)
+    d.line(pts + [pts[0]], fill=o, width=lw(sc, 10))
+    if not s:
+        n = int(fr(t * 0.7) * 6) + 1
+        spots = {1: [(0, 0)], 2: [(-1, -1), (1, 1)], 3: [(-1, -1), (0, 0), (1, 1)], 4: [(-1, -1), (1, -1), (-1, 1), (1, 1)],
+                 5: [(-1, -1), (1, -1), (0, 0), (-1, 1), (1, 1)], 6: [(-1, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (1, 1)]}[n]
+        for x, y in spots:
+            x, y = x * 95 * sc, y * 50 * sc + 120 * sc
+            px = cx + x * math.cos(a) - y * math.sin(a); py = cy - 40 * sc + x * math.sin(a) + y * math.cos(a)
+            d.ellipse((px - 18 * sc, py - 18 * sc, px + 18 * sc, py + 18 * sc), fill=(220, 50, 50, 255))
+    _face(d, cx, cy - 130 * sc, sc, mood, s, w=24, r=16, dx=55)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "LOT x3?!", o)
+
+
+def goldlock(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 80 'সোনার তালা' (the 'sure thing' trade)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 2.6)
+    _limbs(d, cx, cy, sc, t, o, 210, 60, 230, s)
+    d.arc((cx - 140 * sc, cy - 330 * sc, cx + 140 * sc, cy - 50 * sc), 180, 360, fill=col((170, 170, 180), s), width=lw(sc, 44))
+    d.arc((cx - 140 * sc, cy - 330 * sc, cx + 140 * sc, cy - 50 * sc), 180, 360, fill=o, width=lw(sc, 6))
+    d.line((cx - 140 * sc, cy - 190 * sc, cx - 140 * sc, cy - 110 * sc), fill=col((170, 170, 180), s), width=lw(sc, 44))
+    d.line((cx + 140 * sc, cy - 190 * sc, cx + 140 * sc, cy - 110 * sc), fill=col((170, 170, 180), s), width=lw(sc, 44))
+    d.rounded_rectangle((cx - 220 * sc, cy - 130 * sc, cx + 220 * sc, cy + 230 * sc), int(40 * sc), fill=col((240, 190, 40), s), outline=o, width=lw(sc, 10))
+    if not s:
+        q = fr(t * 0.5); x0 = cx - 260 * sc + 520 * sc * q
+        d.polygon([(x0, cy - 130 * sc), (x0 + 60 * sc, cy - 130 * sc), (x0 - 40 * sc, cy + 230 * sc), (x0 - 100 * sc, cy + 230 * sc)], fill=(255, 250, 200, 55))
+        d.ellipse((cx - 30 * sc, cy + 120 * sc, cx + 30 * sc, cy + 180 * sc), fill=INK + (255,))
+        d.rectangle((cx - 12 * sc, cy + 150 * sc, cx + 12 * sc, cy + 210 * sc), fill=INK + (255,))
+        for k in range(4):
+            a = t * 2 + k * 1.57; sx = cx + 270 * sc * math.cos(a); sy = cy + 40 * sc + 200 * sc * math.sin(a)
+            d.text((sx, sy), "*", font=font(HEAD, max(8, int(50 * sc))), fill=(255, 240, 120, 255), anchor="mm")
+    _face(d, cx, cy - 40 * sc, sc, mood, s, w=26, r=17, dx=60)
+    if not s:
+        _lab(d, cx, cy + 340 * sc, sc, "100% SURE!", o)
+
+
+VIL.update({"pumpballoon": pumpballoon, "blankmap": blankmap, "yawnclock": yawnclock, "camera": camera, "signpost": signpost,
+            "octopair": octopair, "mask": mask, "pingpong": pingpong, "dice": dice, "goldlock": goldlock})

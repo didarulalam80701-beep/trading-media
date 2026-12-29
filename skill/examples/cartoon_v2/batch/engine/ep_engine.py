@@ -35,7 +35,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "juggler": 0.8, "calculator": 0.8, "vane": 0.8, "knife": 0.75, "oar": 0.8, "tire": 0.8, "wallet": 0.8,
        "icecream": 0.8, "needle": 0.75, "button": 0.95,
        "kite": 0.75, "donut": 0.75, "tollgate": 0.8, "kettle": 0.8, "spring": 0.8, "phone": 0.8, "revdoor": 0.8,
-       "snowman": 0.75, "rulebook": 0.8, "glasses": 0.8}
+       "snowman": 0.75, "rulebook": 0.8, "glasses": 0.8,
+       "pumpballoon": 0.75, "blankmap": 0.8, "yawnclock": 0.8, "camera": 0.8, "signpost": 0.8, "octopair": 0.75,
+       "mask": 0.8, "pingpong": 0.75, "dice": 0.8, "goldlock": 0.8}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -71,7 +73,11 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "kite": "pixel sort (glitch streaks)", "donut": "tiny planet (polar wrap)", "tollgate": "venetian blinds wipe",
           "kettle": "thermal camera (heat map)", "spring": "elastic stretch (rubber warp)", "phone": "matrix code rain",
           "revdoor": "infinite zoom (droste)", "snowman": "frosted glass + snowfall", "rulebook": "ASCII text mode",
-          "glasses": "rainbow prism (spectral split)"}
+          "glasses": "rainbow prism (spectral split)",
+          "pumpballoon": "confetti burst", "blankmap": "topographic contour lines", "yawnclock": "watercolor wash",
+          "camera": "camcorder viewfinder (REC overlay)", "signpost": "stained glass (voronoi cells)", "octopair": "kaleidoscope",
+          "mask": "CRT screen (curvature + RGB mask)", "pingpong": "hue rotate (color spin)", "dice": "jigsaw scramble",
+          "goldlock": "gold foil sheen"}
 
 
 # ---- FX for CASE 51-60
@@ -315,6 +321,148 @@ def prism(out, k, t):
     rb = np.clip(rb, 0, 1) * 255
     a = a * (1 - 0.3 * k) + rb * 0.3 * k
     return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+# ---- FX for CASE 71-80
+_F7 = {}
+def confetti(out, k, t):
+    if "c" not in _F7:
+        rs = np.random.RandomState(71); n = 170
+        _F7["c"] = (rs.rand(n) * W, rs.rand(n) * H, rs.rand(n) * 6.28, 0.6 + rs.rand(n), rs.randint(0, 6, n))
+    x0, y0, a0, sp, ci = _F7["c"]
+    cols = [(255, 80, 90), (255, 210, 60), (80, 200, 255), (120, 230, 120), (255, 255, 255), (220, 120, 255)]
+    im = Image.fromarray(out); d = ImageDraw.Draw(im, "RGBA")
+    for i in range(len(x0)):
+        y = (y0[i] + t * 420 * sp[i]) % H; x = x0[i] + 40 * math.sin(t * 3 * sp[i] + a0[i])
+        if y < 440: continue
+        a = a0[i] + t * 5 * sp[i]; w, h = 16 * math.cos(a), 9
+        d.polygon([(x - w, y - h), (x + w, y - h * 0.3), (x + w, y + h), (x - w, y + h * 0.3)], fill=cols[ci[i]] + (int(255 * k),))
+    return _keep(np.asarray(im), out)
+
+
+def contour(out, k):
+    l = out.astype(np.float32).mean(2)
+    q = np.floor(l / 28.0)
+    e = (np.abs(np.diff(q, axis=0, prepend=q[:1])) + np.abs(np.diff(q, axis=1, prepend=q[:, :1]))) > 0
+    par = np.array([236, 220, 180], np.float32)
+    base = par * (0.55 + 0.45 * (l[..., None] / 255.0))
+    base[e] = (110, 70, 40)
+    a = out * (1 - k) + base * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def watercolor(out, k):
+    im = Image.fromarray(out)
+    sm = np.asarray(im.resize((W // 6, H // 6), Image.BILINEAR).resize((W, H), Image.BICUBIC)).astype(np.float32)
+    sm = np.floor(sm / 32.0) * 32.0 + 16
+    l = sm.mean(2); gy = np.abs(np.diff(l, axis=0, prepend=l[:1])); gx = np.abs(np.diff(l, axis=1, prepend=l[:, :1]))
+    edge = np.clip((gx + gy) / 40.0, 0, 1)[..., None]
+    if "p" not in _F7:
+        rs = np.random.RandomState(73); nz = rs.rand(H // 4, W // 4).astype(np.float32)
+        _F7["p"] = np.asarray(Image.fromarray((nz * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32)[..., None] / 255.0
+    paper = 0.92 + 0.08 * _F7["p"]
+    wc = (sm * (1 - 0.35 * edge)) * paper + 255 * 0.08 * (1 - paper)
+    a = out * (1 - k) + wc * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def viewfinder(out, k, t):
+    f = out.astype(np.float32)
+    v = 1 - 0.35 * k * (((_XX - 0.5) * 2) ** 2 + ((_YY - 0.5) * 1.6) ** 2)
+    im = Image.fromarray(np.clip(f * v[..., None], 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im, "RGBA"); A = int(255 * k)
+    m, L, w = 70, 110, 8
+    for x, y, sx, sy in ((m, 470, 1, 1), (W - m, 470, -1, 1), (m, H - 300, 1, -1), (W - m, H - 300, -1, -1)):
+        d.line((x, y, x + sx * L, y), fill=(255, 255, 255, A), width=w); d.line((x, y, x, y + sy * L), fill=(255, 255, 255, A), width=w)
+    if int(t * 2) % 2 == 0:
+        d.ellipse((m + 30, 510, m + 70, 550), fill=(255, 40, 40, A))
+    fnt = font(HEAD, 44)
+    d.text((m + 90, 506), "REC", font=fnt, fill=(255, 255, 255, A))
+    s = int(t); d.text((W - m - 40, 506), f"00:{s // 60:02d}:{s % 60:02d}", font=fnt, fill=(255, 255, 255, A), anchor="ra")
+    d.rectangle((W - m - 150, H - 370, W - m - 40, H - 330), outline=(255, 255, 255, A), width=5)
+    d.rectangle((W - m - 145, H - 365, W - m - 90, H - 335), fill=(255, 255, 255, A))
+    d.line((W / 2 - 40, H / 2, W / 2 + 40, H / 2), fill=(255, 255, 255, A // 2), width=4); d.line((W / 2, H / 2 - 40, W / 2, H / 2 + 40), fill=(255, 255, 255, A // 2), width=4)
+    return _keep(np.asarray(im), out)
+
+
+def stained_glass(out, k):
+    if "v" not in _F7:
+        rs = np.random.RandomState(75); n = 260
+        sx = rs.rand(n) * W; sy = 430 + rs.rand(n) * (H - 430)
+        yy, xx = np.mgrid[0:H // 4, 0:W // 4].astype(np.float32) * 4
+        best = np.full(yy.shape, 1e18, np.float32); lab = np.zeros(yy.shape, np.int32)
+        for i in range(n):
+            dd = (xx - sx[i]) ** 2 + (yy - sy[i]) ** 2; m = dd < best; best[m] = dd[m]; lab[m] = i
+        lab = np.asarray(Image.fromarray(lab.astype(np.int32)).resize((W, H), Image.NEAREST)).astype(np.int32)
+        e = (np.diff(lab, axis=0, prepend=lab[:1]) != 0) | (np.diff(lab, axis=1, prepend=lab[:, :1]) != 0)
+        e = np.asarray(Image.fromarray((e * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+        _F7["v"] = (lab, e, n)
+    lab, e, n = _F7["v"]; f = out.astype(np.float32); fl = lab.ravel()
+    cnt = np.bincount(fl, minlength=n) + 1e-6
+    mean = np.stack([np.bincount(fl, f[..., c].ravel(), minlength=n) / cnt for c in range(3)], 1)
+    g = mean[lab] * 1.1 + 12
+    g[e] = (25, 20, 30)
+    a = f * (1 - k) + g * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def kaleidoscope(out, k, t):
+    yy, xx = _grid(); cx, cy = W / 2, 1130.0
+    dx, dy = xx - cx, yy - cy; r = np.sqrt(dx * dx + dy * dy); a = np.arctan2(dy, dx) + t * 0.3
+    seg = math.pi / 3; a2 = np.abs(((a % seg) + seg) % seg - seg / 2)
+    sx = np.clip(cx + r * np.cos(a2), 0, W - 1).astype(np.int32); sy = np.clip(cy + r * np.sin(a2) * 1.0, 0, H - 1).astype(np.int32)
+    kk = out[sy, sx].astype(np.float32)
+    b = out * (1 - k) + kk * k
+    return _keep(np.clip(b, 0, 255).astype(np.uint8), out)
+
+
+def crt(out, k, t):
+    yy, xx = _grid(); nx = (xx / W - 0.5) * 2; ny = (yy / H - 0.5) * 2
+    rr = nx * nx + ny * ny; s = 1 + 0.08 * k * rr
+    sx = np.clip((nx * s / 2 + 0.5) * W, 0, W - 1).astype(np.int32); sy = np.clip((ny * s / 2 + 0.5) * H, 0, H - 1).astype(np.int32)
+    f = out[sy, sx].astype(np.float32)
+    if "m" not in _F7:
+        mk = np.ones((H, W, 3), np.float32) * 0.55; col3 = np.arange(W) % 3
+        for c in range(3): mk[:, col3 == c, c] = 1.0
+        mk *= (0.75 + 0.25 * (np.arange(H) % 4 < 2))[:, None, None]
+        _F7["m"] = mk
+    g = f * (1 - k + k * _F7["m"]) * (1 + 0.15 * k)
+    g *= (1 - 0.5 * k * np.clip(rr - 0.6, 0, 1))[..., None]
+    g *= 1 + 0.04 * k * math.sin(t * 50)
+    return _keep(np.clip(g, 0, 255).astype(np.uint8), out)
+
+
+def hue_rotate(out, k):
+    th = 2 * math.pi * k; c, s = math.cos(th), math.sin(th)
+    T = np.array([[0.299, 0.587, 0.114], [0.596, -0.274, -0.322], [0.211, -0.523, 0.312]], np.float32)
+    R = np.array([[1, 0, 0], [0, c, -s], [0, s, c]], np.float32)
+    M = np.linalg.inv(T) @ R @ T
+    f = out.astype(np.float32) @ M.T
+    return _keep(np.clip(f, 0, 255).astype(np.uint8), out)
+
+
+def jigsaw(out, k, t):
+    ts = 180; nx, ny = W // ts, (H - 430) // ts
+    if "j" not in _F7:
+        rs = np.random.RandomState(79); _F7["j"] = rs.permutation(nx * ny)
+    pm = _F7["j"]; f = out.copy()
+    for i in range(nx * ny):
+        tx, ty = i % nx, i // nx; j = pm[i]; jx, jy = j % nx, j // nx
+        x0, y0 = tx * ts, 430 + ty * ts
+        ox = int((jx - tx) * ts * k); oy = int((jy - ty) * ts * k)
+        x1, y1 = min(W - ts, max(0, x0 + ox)), min(H - ts, max(430, y0 + oy))
+        f[y1:y1 + ts, x1:x1 + ts] = out[y0:y0 + ts, x0:x0 + ts]
+        f[y1:y1 + 4, x1:x1 + ts] = 20; f[y1:y1 + ts, x1:x1 + 4] = 20
+    return _keep(f, out)
+
+
+def gold_foil(out, k, t):
+    f = out.astype(np.float32); l = f.mean(2, keepdims=True) / 255.0
+    gold = np.concatenate([90 + 165 * l, 60 + 150 * l ** 1.1, 10 + 90 * l ** 1.6], 2)
+    band = np.clip(1 - np.abs(((_XX * 0.8 + _YY * 0.5 - (t * 0.35) % 1.6 + 0.3)) * 7), 0, 1)[..., None]
+    g = gold + 140 * band
+    a = f * (1 - k) + g * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
 
 
 def fr(x):
@@ -1261,6 +1409,17 @@ class V5(M.V4):
                     out = {"kite": lambda: pixel_sort(out, q), "donut": lambda: tiny_planet(out, q), "tollgate": lambda: blinds(out, q),
                            "spring": lambda: elastic(out, q, t), "revdoor": lambda: droste(out, q), "rulebook": lambda: ascii_mode(out, q),
                            "glasses": lambda: prism(out, q, t)}[n]()
+        if n in ("pumpballoon", "blankmap", "signpost", "octopair", "pingpong", "dice"):
+            ln = {"pumpballoon": 0.7, "blankmap": 0.6, "signpost": 0.6, "octopair": 0.6, "pingpong": 0.7, "dice": 0.6}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"pumpballoon": lambda: confetti(out, q, t), "blankmap": lambda: contour(out, q), "signpost": lambda: stained_glass(out, q),
+                           "octopair": lambda: kaleidoscope(out, q, t), "pingpong": lambda: hue_rotate(out, q), "dice": lambda: jigsaw(out, q, t)}[n]()
+        if n in ("yawnclock", "camera", "mask", "goldlock") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"yawnclock": lambda: watercolor(out, 0.8 * k), "camera": lambda: viewfinder(out, k, t),
+                   "mask": lambda: crt(out, 0.8 * k, t), "goldlock": lambda: gold_foil(out, 0.6 * k, t)}[n]()
         if n in ("kettle", "phone", "snowman") and B["rev"] <= t < B["flip"]:
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"kettle": lambda: thermal(out, 0.8 * k), "phone": lambda: matrix_rain(out, 0.85 * k, t),
