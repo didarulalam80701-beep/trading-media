@@ -41,7 +41,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "hourglass": 0.8, "chilli": 0.75, "memo": 0.8, "wifi": 0.8, "trophy": 0.8, "yarn": 0.8, "giftbox": 0.8,
        "tape": 0.8, "lamp": 0.8, "egomirror": 0.8,
        "blocktower": 0.75, "curtain": 0.8, "oldpaper": 0.8, "disguise": 0.8, "rumorbubble": 0.8, "rope": 0.8,
-       "spook": 0.8, "tailor": 0.8, "briefcase": 0.8, "bosscap": 0.75}
+       "spook": 0.8, "tailor": 0.8, "briefcase": 0.8, "bosscap": 0.75,
+       "slingshot": 0.8, "brakebike": 0.75, "well": 0.8, "quicksand": 0.8, "raincloud": 0.8, "ladder": 0.75,
+       "window": 0.8, "pricetag": 0.8, "spoon": 0.8, "moneybag": 0.8}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -87,7 +89,10 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "giftbox": "ribbon wipe", "tape": "measuring grid overlay", "lamp": "drifting smoke", "egomirror": "solarize",
           "blocktower": "rotation wobble", "curtain": "stage curtain frame", "oldpaper": "newsprint", "disguise": "channel swap",
           "rumorbubble": "floating bubbles", "rope": "paper rip tear", "spook": "spectral glow", "tailor": "stitched seams",
-          "briefcase": "specular sheen sweep", "bosscap": "film noir"}
+          "briefcase": "specular sheen sweep", "bosscap": "film noir",
+          "slingshot": "scale punch", "brakebike": "motion smear", "well": "depth shadow", "quicksand": "sinking sand grain",
+          "raincloud": "rain on glass", "ladder": "pastel dream grade", "window": "window pane frame", "pricetag": "barcode scan",
+          "spoon": "keyhole mask", "moneybag": "coin rain"}
 
 
 # ---- FX for CASE 51-60
@@ -726,6 +731,130 @@ def noir(out, k):
     f = out.astype(np.float32); g = f.mean(2, keepdims=True)
     g = np.clip((g - 128) * 1.6 + 118, 0, 255) * _F9["nr"]
     a = f * (1 - k) + np.repeat(g, 3, 2) * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+
+_F10 = {}
+def scale_punch(out, k):
+    z = 1 + 0.08 * k
+    yy, xx = _grid(); cx, cy = W / 2, H * 0.6
+    sx = np.clip(cx + (xx - cx) / z, 0, W - 1).astype(np.int32); sy = np.clip(cy + (yy - cy) / z, 0, H - 1).astype(np.int32)
+    return _keep(out[sy, sx], out)
+
+
+def motion_smear(out, k):
+    f = out.astype(np.float32); acc = f.copy(); n = 1
+    for i in range(1, 7):
+        acc += np.roll(f, int(-10 * i * k), 1); n += 1
+    a = acc / n
+    return _keep(np.clip(f * (1 - k) + a * k, 0, 255).astype(np.uint8), out)
+
+
+def deep_shadow(out, k):
+    if "ds" not in _F10:
+        y = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+        _F10["ds"] = np.clip((y - 0.35) / 0.65, 0, 1)
+    g = _F10["ds"] * k
+    f = out.astype(np.float32)
+    a = f * (1 - 0.75 * g) + np.array([10, 15, 35], np.float32) * 0.75 * g
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def sand_sink(out, k, t):
+    if "ss" not in _F10:
+        rng = np.random.RandomState(104); _F10["ss"] = rng.randint(-40, 40, (H, W, 1)).astype(np.float32)
+    sh = int(26 * k)
+    a = np.roll(out, sh, 0).astype(np.float32)
+    sand = np.array([215, 175, 95], np.float32)
+    a = a * (1 - 0.32 * k) + sand * 0.32 * k + _F10["ss"] * 0.7 * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def rain_glass(out, k, t):
+    if "rg" not in _F10:
+        rng = np.random.RandomState(105); yy, xx = _grid()
+        dx = np.zeros((H, W), np.float32); dy = np.zeros((H, W), np.float32); m = np.zeros((H, W), np.float32)
+        for i in range(70):
+            bx = rng.uniform(0, W); by = rng.uniform(380, H); r = rng.uniform(10, 30)
+            x0, x1 = int(max(0, bx - r)), int(min(W, bx + r)); y0, y1 = int(max(0, by - r)), int(min(H, by + r))
+            X = xx[y0:y1, x0:x1] - bx; Y = yy[y0:y1, x0:x1] - by; d = np.sqrt(X ** 2 + Y ** 2) / r
+            inside = d < 1
+            dx[y0:y1, x0:x1] += np.where(inside, -X * 0.6, 0); dy[y0:y1, x0:x1] += np.where(inside, -Y * 0.6, 0)
+            m[y0:y1, x0:x1] = np.maximum(m[y0:y1, x0:x1], np.where(inside, 1 - d * 0.5, 0))
+        _F10["rg"] = (dx, dy, m)
+    dx, dy, m = _F10["rg"]; yy, xx = _grid()
+    sx = np.clip(xx + dx * k, 0, W - 1).astype(np.int32); sy = np.clip(yy + dy * k, 0, H - 1).astype(np.int32)
+    f = out[sy, sx].astype(np.float32)
+    g = f.mean(2, keepdims=True)
+    cold = g * np.array([0.85, 0.95, 1.15], np.float32)
+    a = f * (1 - 0.6 * k) + cold * 0.6 * k
+    a = a + (m[:, :, None] * 45 * k)
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def pastel_dream(out, k):
+    f = out.astype(np.float32)
+    p = f * 0.6 + np.array([110, 85, 125], np.float32)
+    a = f * (1 - k) + p * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def window_pane(out, k):
+    if "wp" not in _F10:
+        yy, xx = _grid(); m = np.zeros((H, W), np.float32)
+        m += (np.abs(xx - W / 2) < 9); m += (np.abs(yy - H * 0.62) < 9)
+        m += (xx < 26) + (xx > W - 26) + (yy > H - 26)
+        refl = np.clip(1 - np.abs((xx - yy * 0.4) - 200) / 60.0, 0, 1) * 0.35 + np.clip(1 - np.abs((xx - yy * 0.4) - 330) / 25.0, 0, 1) * 0.25
+        _F10["wp"] = (np.clip(m, 0, 1)[:, :, None], refl[:, :, None])
+    m, refl = _F10["wp"]
+    f = out.astype(np.float32) * (1 + refl * k) + 60 * refl * k
+    a = f * (1 - m * k) + np.array([120, 75, 40], np.float32) * m * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def barcode_scan(out, p, k):
+    if "bc" not in _F10:
+        rng = np.random.RandomState(108); w = rng.randint(3, 14, 200); xs = np.cumsum(w)
+        bar = np.zeros(W, np.float32); on = True; x0 = 0
+        for x1 in xs:
+            if x0 >= W: break
+            bar[x0:min(W, x1)] = 1.0 if on else 0.0; on = not on; x0 = x1
+        _F10["bc"] = bar[None, :, None]
+    yy = np.arange(H, dtype=np.float32)[:, None, None]
+    line = 420 + (H - 420) * p
+    band = np.exp(-((yy - line) / 70.0) ** 2)
+    f = out.astype(np.float32)
+    a = f * (1 - 0.5 * band * _F10["bc"] * k) + np.array([255, 40, 40], np.float32) * np.exp(-((yy - line) / 6.0) ** 2) * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def keyhole(out, k):
+    if "kh" not in _F10:
+        yy, xx = _grid(); cx, cy = W / 2, H * 0.6
+        c = np.hypot(xx - cx, yy - (cy - 120)) < 300
+        tri = (yy > cy - 120) & (yy < cy + 420) & (np.abs(xx - cx) < 120 + (yy - (cy - 120)) * 0.35)
+        m = (c | tri).astype(np.float32)
+        sm = m[::4, ::4]; sm = np.repeat(np.repeat(sm, 4, 0), 4, 1)[:H, :W]
+        _F10["kh"] = sm[:, :, None]
+    m = _F10["kh"]
+    f = out.astype(np.float32)
+    a = f * (1 - (1 - m) * 0.85 * k)
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def coin_rain(out, p, k):
+    f = out.copy(); rng = np.random.RandomState(110)
+    yy, xx = _grid(); a = f.astype(np.float32)
+    for i in range(18):
+        bx = rng.uniform(40, W - 40); sp = rng.uniform(0.8, 1.3); r = rng.uniform(16, 28)
+        by = 380 + (H - 380) * (p * sp) - rng.uniform(0, 500)
+        if by < 380 or by > H: continue
+        x0, x1 = int(max(0, bx - r)), int(min(W, bx + r)); y0, y1 = int(max(0, by - r)), int(min(H, by + r))
+        d = np.hypot(xx[y0:y1, x0:x1] - bx, (yy[y0:y1, x0:x1] - by) * 1.4) / r
+        m = (d < 1)[:, :, None] * k
+        col_ = np.where((d < 0.75)[:, :, None], np.array([250, 205, 50], np.float32), np.array([170, 120, 20], np.float32))
+        a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + col_ * m
     return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
 
 
@@ -1707,6 +1836,17 @@ class V5(M.V4):
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"curtain": lambda: stage_curtain(out, k, t), "oldpaper": lambda: newsprint(out, 0.75 * k), "rumorbubble": lambda: bubble_float(out, k, t),
                    "spook": lambda: spectral_glow(out, 0.8 * k, t), "tailor": lambda: stitching(out, 0.85 * k), "bosscap": lambda: noir(out, 0.75 * k)}[n]()
+        if n in ("slingshot", "brakebike", "pricetag", "moneybag"):
+            ln = {"slingshot": 0.6, "brakebike": 0.7, "pricetag": 0.8, "moneybag": 0.9}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"slingshot": lambda: scale_punch(out, q), "brakebike": lambda: motion_smear(out, 0.8 * q),
+                           "pricetag": lambda: barcode_scan(out, (t - bt) / ln, q), "moneybag": lambda: coin_rain(out, (t - bt) / ln, 1.0)}[n]()
+        if n in ("well", "quicksand", "raincloud", "ladder", "window", "spoon") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"well": lambda: deep_shadow(out, 1.0 * k), "quicksand": lambda: sand_sink(out, 1.0 * k, t), "raincloud": lambda: rain_glass(out, 1.0 * k, t),
+                   "ladder": lambda: pastel_dream(out, 0.7 * k), "window": lambda: window_pane(out, 0.9 * k), "spoon": lambda: keyhole(out, 0.8 * k)}[n]()
         if n in ("kettle", "phone", "snowman") and B["rev"] <= t < B["flip"]:
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"kettle": lambda: thermal(out, 0.8 * k), "phone": lambda: matrix_rain(out, 0.85 * k, t),
