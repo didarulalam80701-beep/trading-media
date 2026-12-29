@@ -37,7 +37,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "kite": 0.75, "donut": 0.75, "tollgate": 0.8, "kettle": 0.8, "spring": 0.8, "phone": 0.8, "revdoor": 0.8,
        "snowman": 0.75, "rulebook": 0.8, "glasses": 0.8,
        "pumpballoon": 0.75, "blankmap": 0.8, "yawnclock": 0.8, "camera": 0.8, "signpost": 0.8, "octopair": 0.75,
-       "mask": 0.8, "pingpong": 0.75, "dice": 0.8, "goldlock": 0.8}
+       "mask": 0.8, "pingpong": 0.75, "dice": 0.8, "goldlock": 0.8,
+       "hourglass": 0.8, "chilli": 0.75, "memo": 0.8, "wifi": 0.8, "trophy": 0.8, "yarn": 0.8, "giftbox": 0.8,
+       "tape": 0.8, "lamp": 0.8, "egomirror": 0.8}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -77,7 +79,10 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "pumpballoon": "confetti burst", "blankmap": "topographic contour lines", "yawnclock": "watercolor wash",
           "camera": "camcorder viewfinder (REC overlay)", "signpost": "stained glass (voronoi cells)", "octopair": "kaleidoscope",
           "mask": "CRT screen (curvature + RGB mask)", "pingpong": "hue rotate (color spin)", "dice": "jigsaw scramble",
-          "goldlock": "gold foil sheen"}
+          "goldlock": "gold foil sheen",
+          "hourglass": "echo trail (ghost copies)", "chilli": "heat wave distortion", "memo": "paper fold creases",
+          "wifi": "signal loss (color bars + tearing)", "trophy": "sunburst rays", "yarn": "cross hatching",
+          "giftbox": "ribbon wipe", "tape": "measuring grid overlay", "lamp": "drifting smoke", "egomirror": "solarize"}
 
 
 # ---- FX for CASE 51-60
@@ -461,6 +466,144 @@ def gold_foil(out, k, t):
     band = np.clip(1 - np.abs(((_XX * 0.8 + _YY * 0.5 - (t * 0.35) % 1.6 + 0.3)) * 7), 0, 1)[..., None]
     g = gold + 140 * band
     a = f * (1 - k) + g * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+
+# ---- FX for CASE 81-90
+_F8 = {}
+def echo_trail(out, k):
+    f = out.astype(np.float32); acc = f.copy(); wsum = 1.0
+    for i in range(1, 5):
+        w = 0.55 ** i; sh = int(28 * i * k)
+        acc += np.roll(f, sh, 1) * w * np.array([0.7, 0.85, 1.1], np.float32); wsum += w
+    a = acc / wsum
+    a = np.maximum(a, f * 0.9)
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def heat_wave(out, k, t):
+    yy, xx = _grid()
+    amp = 14 * k * (0.3 + 0.7 * yy / H)
+    sx = np.clip(xx + amp * np.sin(yy / 23.0 + t * 7), 0, W - 1).astype(np.int32)
+    sy = np.clip(yy + 0.5 * amp * np.sin(xx / 31.0 + t * 5), 0, H - 1).astype(np.int32)
+    f = out[sy, sx].astype(np.float32)
+    f = f * (1 + np.array([0.18, 0.04, -0.12], np.float32) * k)
+    return _keep(np.clip(f, 0, 255).astype(np.uint8), out)
+
+
+def paper_fold(out, k):
+    if "pf" not in _F8:
+        x = np.linspace(0, 1, W, dtype=np.float32)[None, :]; y = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+        m = np.ones((H, W), np.float32)
+        for c in (1 / 3, 2 / 3):
+            m *= 1 - 0.38 * np.exp(-((x - c) * 70) ** 2) + 0.06 * np.sign(x - c) * np.exp(-((x - c) * 18) ** 2)
+        for c in (0.5,):
+            m *= 1 - 0.38 * np.exp(-((y - c) * 90) ** 2) + 0.06 * np.sign(y - c) * np.exp(-((y - c) * 24) ** 2)
+        rs = np.random.RandomState(83); nz = rs.rand(H // 3, W // 3).astype(np.float32)
+        nz = np.asarray(Image.fromarray((nz * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(np.float32) / 255.0
+        _F8["pf"] = (m * (0.93 + 0.07 * nz))[..., None]
+    f = out.astype(np.float32)
+    warm = f * 0.85 + np.array([250, 240, 215], np.float32) * 0.15
+    g = warm * _F8["pf"]
+    a = f * (1 - k) + g * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def color_bars(out, k, t):
+    f = out.copy()
+    if "cb" not in _F8:
+        cols = [(192, 192, 192), (192, 192, 0), (0, 192, 192), (0, 192, 0), (192, 0, 192), (192, 0, 0), (0, 0, 192)]
+        bars = np.zeros((H, W, 3), np.uint8); bw = W // 7 + 1
+        for i, c in enumerate(cols): bars[:, i * bw:(i + 1) * bw] = c
+        _F8["cb"] = bars
+    rs = np.random.RandomState(int(t * 30) % 997)
+    for _ in range(int(10 * k)):
+        y0 = 430 + rs.randint(0, H - 530); hh = rs.randint(20, 90); sh = rs.randint(-120, 120)
+        f[y0:y0 + hh] = np.roll(out[y0:y0 + hh], sh, 1)
+    if k > 0.55:
+        y0 = 430 + int((H - 430) * 0.35); y1 = y0 + int(320 * (k - 0.55) / 0.45)
+        f[y0:y1] = _F8["cb"][y0:y1]
+        im = Image.fromarray(f); d = ImageDraw.Draw(im)
+        if y1 - y0 > 120:
+            d.text((W / 2, (y0 + y1) / 2), "NO SIGNAL", font=font(HEAD, 90), fill=(255, 255, 255), anchor="mm", stroke_width=6, stroke_fill=(0, 0, 0))
+        f = np.asarray(im)
+    return _keep(f, out)
+
+
+def sunburst(out, k, t):
+    yy, xx = _grid(); cx, cy = W / 2, 1100.0
+    a = np.arctan2(yy - cy, xx - cx) + t * 0.6
+    ray = (np.sin(a * 12) > 0).astype(np.float32)
+    r = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2) / 900.0
+    m = ray * np.clip(1 - r, 0, 1) * k
+    f = out.astype(np.float32); l = f.mean(2) / 255.0
+    m = (m * (1 - l) ** 0.7)[..., None]
+    g = f + (np.array([255, 215, 90], np.float32) - f) * m * 0.75
+    return _keep(np.clip(g, 0, 255).astype(np.uint8), out)
+
+
+def cross_hatch(out, k):
+    yy, xx = _grid(); f = out.astype(np.float32); l = f.mean(2)
+    h1 = ((xx + yy) % 14) < 2.2; h2 = ((xx - yy) % 14) < 2.2; h3 = (yy % 10) < 1.8
+    ink = (l < 170) & h1 | (l < 115) & h2 | (l < 65) & h3
+    paper = np.array([245, 240, 228], np.float32)
+    tint = paper * (0.75 + 0.25 * f / 255.0)
+    g = np.where(ink[..., None], np.array([40, 45, 80], np.float32), tint)
+    a = f * (1 - k) + g * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def ribbon_wipe(out, k, t):
+    f = out.astype(np.float32); yy, xx = _grid()
+    pos = -600 + 2800 * k
+    u = (xx + (yy - 430) * 0.6) - pos
+    band = (np.abs(u) < 70).astype(np.float32); edge = (np.abs(np.abs(u) - 70) < 6).astype(np.float32)
+    behind = (u < -70).astype(np.float32)[..., None]
+    g = f * (1 - 0.18 * behind) + np.array([255, 130, 180], np.float32) * 0.18 * behind
+    g = g * (1 - band[..., None]) + np.array([255, 205, 60], np.float32) * band[..., None]
+    g = g * (1 - edge[..., None]) + np.array([150, 100, 20], np.float32) * edge[..., None]
+    return _keep(np.clip(g, 0, 255).astype(np.uint8), out)
+
+
+def grid_overlay(out, k):
+    im = Image.fromarray(out); d = ImageDraw.Draw(im, "RGBA"); A = int(200 * k)
+    for x in range(0, W, 54):
+        big = (x // 54) % 5 == 0
+        d.line((x, 430, x, H), fill=(120, 230, 255, A if big else A // 3), width=3 if big else 1)
+    for y in range(430, H, 54):
+        big = ((y - 430) // 54) % 5 == 0
+        d.line((0, y, W, y), fill=(120, 230, 255, A if big else A // 3), width=3 if big else 1)
+    d.rectangle((0, 430, W, 470), fill=(255, 240, 170, int(220 * k)))
+    fnt = font(HEAD, 26)
+    for i, x in enumerate(range(0, W, 54)):
+        d.line((x, 430, x, 450 if i % 5 else 468), fill=(40, 30, 10, int(255 * k)), width=2)
+        if i % 5 == 0:
+            d.text((x + 4, 448), str(i), font=fnt, fill=(40, 30, 10, int(255 * k)))
+    return _keep(np.asarray(im), out)
+
+
+def smoke(out, k, t):
+    if "sm" not in _F8:
+        rs = np.random.RandomState(89); L = []
+        for sz in (8, 20):
+            nz = rs.rand(H // (W // sz) + 2, sz).astype(np.float32)
+            L.append(np.asarray(Image.fromarray((nz * 255).astype(np.uint8)).resize((W, H * 2), Image.BICUBIC)).astype(np.float32) / 255.0)
+        _F8["sm"] = L
+    a, b = _F8["sm"]
+    o1 = int(t * 90) % H; o2 = int(t * 150) % H
+    n = 0.65 * a[H - o1:2 * H - o1] + 0.35 * b[H - o2:2 * H - o2]
+    m = np.clip((n - 0.45) * 2.2, 0, 1) * k
+    f = out.astype(np.float32)
+    g = f * (1 - 0.65 * m[..., None]) + np.array([205, 175, 255], np.float32) * 0.65 * m[..., None]
+    return _keep(np.clip(g, 0, 255).astype(np.uint8), out)
+
+
+def solarize(out, k):
+    f = out.astype(np.float32); thr = 255 - 140 * k
+    s = np.where(f > thr, 255 - f, f)
+    s = s * (1 + 0.35 * k)
+    a = f * (1 - k) + s * k
     return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
 
 
@@ -1420,6 +1563,17 @@ class V5(M.V4):
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"yawnclock": lambda: watercolor(out, 0.8 * k), "camera": lambda: viewfinder(out, k, t),
                    "mask": lambda: crt(out, 0.8 * k, t), "goldlock": lambda: gold_foil(out, 0.6 * k, t)}[n]()
+        if n in ("hourglass", "wifi", "trophy", "giftbox", "tape"):
+            ln = {"hourglass": 0.6, "wifi": 0.6, "trophy": 0.7, "giftbox": 0.8, "tape": 0.7}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"hourglass": lambda: echo_trail(out, q), "wifi": lambda: color_bars(out, q, t), "trophy": lambda: sunburst(out, q, t),
+                           "giftbox": lambda: ribbon_wipe(out, (t - bt) / ln, t), "tape": lambda: grid_overlay(out, q)}[n]()
+        if n in ("chilli", "memo", "yarn", "lamp", "egomirror") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"chilli": lambda: heat_wave(out, k, t), "memo": lambda: paper_fold(out, 0.9 * k), "yarn": lambda: cross_hatch(out, 0.8 * k),
+                   "lamp": lambda: smoke(out, 0.9 * k, t), "egomirror": lambda: solarize(out, 0.5 * k)}[n]()
         if n in ("kettle", "phone", "snowman") and B["rev"] <= t < B["flip"]:
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"kettle": lambda: thermal(out, 0.8 * k), "phone": lambda: matrix_rain(out, 0.85 * k, t),

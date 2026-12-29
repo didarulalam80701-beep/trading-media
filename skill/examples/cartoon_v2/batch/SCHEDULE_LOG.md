@@ -111,3 +111,4 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | CASE61 | 2027-02-11 19:00 +06 | bcff2238-825f-44ef-a553-a3b714e95bd5 | rev 3c316745-88857178-dd362d4e | IG+TT scheduled | YT pub e760be7e-7cd1-4856-85cb-1403bfc69e71 pending |
 | CASE62 | 2027-02-12 11:00 +06 | 3dd47364-5119-49f7-95c1-b257da31309a | rev 4d6c4474-5ad44118-c6f6bbaf | IG+TT scheduled | YT pub d1db39dc-11ae-45ad-9058-6484ae41687c pending |
 | CASE63 | 2027-02-12 19:00 +06 | 6ea748e9-53c2-49a3-88f5-d23c5f1dfb08 | rev a7b467e6-cb488355-f295beb8 | IG+TT scheduled | YT pub 6f947b9e-1194-44c8-bf40-5f38330ba0e1 pending |
+| CASE64 | 2027-02-13 11:00 +06 | bd11122d-a134-422e-8144-3fae453e88e2 | rev 9d4adb40-b3862bfc-e9a26abd | IG+TT scheduled | YT pub 9c5d4128-379c-45e7-b622-926cb1fbd569 pending |
