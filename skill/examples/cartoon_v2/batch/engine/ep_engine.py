@@ -31,7 +31,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "banana": 0.8, "butterfly": 0.75, "paperboat": 0.8, "bell": 0.8, "star": 0.8, "crown": 0.8, "telescope": 0.75,
        "snail": 0.75, "wheel": 0.75, "whip": 0.8,
        "teeth": 0.8, "anchor": 0.8, "bee": 0.75, "sieve": 0.8, "copier": 0.8, "ant": 0.75, "pillow": 0.8,
-       "scale": 0.8, "wax": 0.75, "sponge": 0.8}
+       "scale": 0.8, "wax": 0.75, "sponge": 0.8,
+       "juggler": 0.8, "calculator": 0.8, "vane": 0.8, "knife": 0.75, "oar": 0.8, "tire": 0.8, "wallet": 0.8,
+       "icecream": 0.8, "needle": 0.75, "button": 0.95}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -59,7 +61,118 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "teeth": "fish-eye lens (barrel distortion)", "anchor": "underwater depth fog", "bee": "split-screen grid",
           "sieve": "pixel dissolve (particles scatter)", "copier": "photocopy threshold (xerox look)",
           "ant": "picture-in-picture inset", "pillow": "night vision (green)", "scale": "jello wobble (rolling shutter)",
-          "wax": "light flicker (candle)", "sponge": "melt drip distortion"}
+          "wax": "light flicker (candle)", "sponge": "melt drip distortion",
+          "juggler": "swirl distortion (twirl)", "calculator": "LED dot-matrix", "vane": "neon edge glow",
+          "knife": "vertical motion blur (fall streaks)", "oar": "teal & orange grade", "tire": "film burn",
+          "wallet": "emboss relief", "icecream": "high-key pastel grade", "needle": "pinch distortion",
+          "button": "alarm strobe (red flash + hazard stripes)"}
+
+
+# ---- FX for CASE 51-60
+_MG = {}
+def _grid():
+    if "g" not in _MG:
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); _MG["g"] = (yy, xx)
+    return _MG["g"]
+
+
+def swirl(out, k):
+    yy, xx = _grid(); cx, cy, R = W / 2, 1030.0, 560.0
+    dx, dy = xx - cx, yy - cy; r = np.sqrt(dx * dx + dy * dy)
+    a = 2.4 * k * np.clip(1 - r / R, 0, 1) ** 2
+    ca, sa = np.cos(a), np.sin(a)
+    sx = np.clip(cx + dx * ca - dy * sa, 0, W - 1).astype(np.int32); sy = np.clip(cy + dx * sa + dy * ca, 0, H - 1).astype(np.int32)
+    return _keep(out[sy, sx], out)
+
+
+_DOT = {}
+def dotmatrix(out, k):
+    c = 12
+    if "m" not in _DOT:
+        y, x = np.mgrid[0:c, 0:c].astype(np.float32); d = np.sqrt((x - c / 2 + 0.5) ** 2 + (y - c / 2 + 0.5) ** 2)
+        _DOT["m"] = np.tile(np.clip((c * 0.42 - d) / 1.5, 0, 1), (H // c, W // c))[..., None]
+    small = np.asarray(Image.fromarray(out).resize((W // c, H // c), Image.BOX)).astype(np.float32)
+    big = small.repeat(c, 0).repeat(c, 1) * 1.25
+    led = big * _DOT["m"] + 12
+    a = out.astype(np.float32) * (1 - k) + led * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def neon_edge(out, k):
+    l = out.astype(np.float32).mean(2)
+    g = np.abs(np.diff(l, axis=1, append=l[:, -1:])) + np.abs(np.diff(l, axis=0, append=l[-1:]))
+    g = np.clip(g / 40.0, 0, 1)
+    gi = Image.fromarray((g * 255).astype(np.uint8)); glow = np.asarray(gi.filter(ImageFilter.GaussianBlur(6))).astype(np.float32) / 255
+    e = np.clip(g + 1.6 * glow, 0, 1)[..., None]
+    col = np.array([60, 240, 255], np.float32) * (1 - _YY[..., None]) + np.array([255, 60, 220], np.float32) * _YY[..., None]
+    base = out.astype(np.float32) * (1 - 0.7 * k)
+    a = base * (1 - e * k) + col * e * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def vblur(out, k):
+    f = out.astype(np.float32); f[:430] = f[430]; acc = f.copy(); n = 1
+    for d in range(8, int(8 + 70 * k), 8):
+        acc[d:] += f[:-d]; acc[:d] += f[:1]; n += 1
+    return _keep((acc / n).astype(np.uint8), out)
+
+
+def teal_orange(out, k):
+    f = out.astype(np.float32); l = f.mean(2, keepdims=True) / 255
+    teal = np.array([0.80, 1.02, 1.10], np.float32); orng = np.array([1.15, 0.98, 0.78], np.float32)
+    m = teal * (1 - l) + orng * l
+    a = f * (1 - k + k * m)
+    a = (a - 128) * (1 + 0.15 * k) + 128
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def film_burn(out, k, t):
+    yy, xx = _grid()
+    bx = W * (0.15 + 0.7 * fr(t * 0.23)); by = 900 + 500 * math.sin(t * 0.9)
+    d = np.sqrt((xx - bx) ** 2 + ((yy - by) * 0.6) ** 2)
+    edge = np.clip(1 - np.minimum(np.minimum(xx, W - xx), 400) / 400, 0, 1)
+    m = np.clip(np.exp(-d / 260) * 1.2 + 0.8 * edge ** 2, 0, 1)[..., None] * k
+    burn = np.array([255, 150, 40], np.float32) * (1 - m) + np.array([255, 245, 210], np.float32) * m
+    a = out.astype(np.float32) * (1 - 0.85 * m) + burn * 0.85 * m
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def emboss(out, k):
+    l = out.astype(np.float32).mean(2)
+    e = 128 + 2.2 * (l - np.roll(np.roll(l, 3, 0), 3, 1))
+    rel = np.clip(e, 0, 255)[..., None] * np.array([1.0, 0.92, 0.8], np.float32)
+    a = out.astype(np.float32) * (1 - 0.8 * k) + rel * 0.8 * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def highkey(out, k):
+    f = out.astype(np.float32)
+    a = (f - 128) * (1 - 0.35 * k) + 128 + 55 * k
+    a = a * (1 - 0.25 * k) + np.array([255, 205, 225], np.float32) * 0.25 * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def pinch(out, k):
+    yy, xx = _grid()
+    nx = (xx - W / 2) / (W / 2); ny = (yy - 1030) / (W / 2)
+    r2 = nx * nx + ny * ny; f = 1 + 0.55 * k * np.exp(-r2 * 1.5)
+    sx = np.clip(nx * f * (W / 2) + W / 2, 0, W - 1).astype(np.int32); sy = np.clip(ny * f * (W / 2) + 1030, 430, H - 1).astype(np.int32)
+    return _keep(out[sy, sx], out)
+
+
+_HAZ = {}
+def alarm(out, k, t):
+    on = 1.0 if math.sin(t * math.tau * 5) > 0 else 0.25
+    a = out.astype(np.float32)
+    a = a * (1 - 0.45 * k * on) + np.array([255, 30, 30], np.float32) * 0.45 * k * on
+    a = a.astype(np.uint8)
+    if "s" not in _HAZ:
+        y, x = np.mgrid[0:56, 0:W]; _HAZ["s"] = (((x + y) // 40) % 2 == 0)
+    st = _HAZ["s"]; hz = np.where(st[..., None], np.array([250, 210, 20], np.uint8), np.array([25, 25, 25], np.uint8))
+    hh = int(56 * min(1, 2 * k))
+    if hh > 0:
+        a[420:420 + hh] = hz[56 - hh:]; a[1640 - hh:1640] = hz[:hh]
+    return _keep(a, out)
 
 
 def fr(x):
@@ -986,6 +1099,18 @@ class V5(M.V4):
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"anchor": lambda: underwater(out, 0.9 * k, t),
                    "pillow": lambda: night_vision(out, 0.85 * k, t), "wax": lambda: flicker(out, k, t)}[n]()
+        if n in ("juggler", "calculator", "vane", "knife", "wallet", "needle", "button"):
+            ln = {"juggler": 0.6, "calculator": 0.5, "vane": 0.5, "knife": 0.5, "wallet": 0.5, "needle": 0.5, "button": 0.7}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"juggler": lambda: swirl(out, q), "calculator": lambda: dotmatrix(out, q), "vane": lambda: neon_edge(out, q),
+                           "knife": lambda: vblur(out, q), "wallet": lambda: emboss(out, q), "needle": lambda: pinch(out, q),
+                           "button": lambda: alarm(out, q, t)}[n]()
+        if n in ("oar", "tire", "icecream") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"oar": lambda: teal_orange(out, k), "tire": lambda: film_burn(out, 0.8 * k, t),
+                   "icecream": lambda: highkey(out, 0.85 * k)}[n]()
         if n == "mic":
             for bt in (B["rev"], B["offer"], B["esc"]):
                 if 0 <= t - bt < 0.3:
