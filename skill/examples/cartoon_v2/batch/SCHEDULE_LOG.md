@@ -123,3 +123,10 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | CASE73 | 2027-02-17 19:00 +06 | 1df0ff0a-cb9d-488b-a605-8e79bc6cc934 | rev 40d2fc6b-8c98e151-b0eff0b1 | IG+TT scheduled | YT pub 97f16fd8-31e2-4335-bf96-68a0c4083b3e pending |
 | CASE74 | 2027-02-18 11:00 +06 | 91cc7ad4-c4e6-40b2-b99b-54dd4e27f80f | rev 7318b0d1-74122fa2-d172f59c | IG+TT scheduled | YT pub 466fa356-513c-4215-960d-99e372b13085 pending |
 | CASE75 | 2027-02-18 19:00 +06 | f51515f3-18be-4774-bbc0-8d031b9b3cd9 | rev 47d18b0f-4d69fc5a-c3a27773 | IG+TT scheduled | YT pub 6da76b23-06f6-4f61-9f50-a59febadd90e pending |
+| CASE76 | 2027-02-19 11:00 +06 | f36d78f3-674b-4e83-b6fe-994850a657f9 | rev 490eb7aa-50dab066-b4621549 | IG+TT scheduled | YT pub a63bc9e1-5ee3-4845-891d-e68ee8a33f1c pending |
+| CASE77 | 2027-02-19 19:00 +06 | 9aaebb40-f644-4893-ad53-df83029638db | rev 8ac9c199-f188e022-fa512649 | IG+TT scheduled | YT pub 3f58dae2-f1e5-43a4-8d3d-66b4928e4ad7 pending |
+| CASE78 | 2027-02-20 11:00 +06 | 17e092c1-b380-4abd-af42-a76f2a96286d | rev 0438e134-273ac880-428dfb5d | IG+TT scheduled | YT pub 2bd4e37c-4bdf-4221-a84c-41145ff57547 pending |
+| CASE79 | 2027-02-20 19:00 +06 | 90828242-aecd-4ecf-a34d-c43524a0c2ab | rev 00e44681-4e42c157-8d998c3c | IG+TT scheduled | YT pub a103eb65-d9c4-4023-a664-7c4c295fb659 pending |
+
+> 2026-12-29 23:36Z: Cartesia credit ran out (402 quota_exceeded, -2636). Voiced through CASE118. CASE119-120 scripts ready (episodes_s2l.py), not voiced.
+> CASE118's ending was changed to the CASE110 "আরো নতুন চোর" line (same voice) so the series doesn't promise a missing case. Last post: CASE118 on 2027-03-12 11:00.

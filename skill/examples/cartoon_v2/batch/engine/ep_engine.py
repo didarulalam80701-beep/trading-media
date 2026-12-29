@@ -43,7 +43,8 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "blocktower": 0.75, "curtain": 0.8, "oldpaper": 0.8, "disguise": 0.8, "rumorbubble": 0.8, "rope": 0.8,
        "spook": 0.8, "tailor": 0.8, "briefcase": 0.8, "bosscap": 0.75,
        "slingshot": 0.8, "brakebike": 0.75, "well": 0.8, "quicksand": 0.8, "raincloud": 0.8, "ladder": 0.75,
-       "window": 0.8, "pricetag": 0.8, "spoon": 0.8, "moneybag": 0.8}
+       "window": 0.8, "pricetag": 0.8, "spoon": 0.8, "moneybag": 0.8,
+       "trafficlight": 0.8, "ballchain": 0.8, "mushroom": 0.75, "hamsterwheel": 0.75, "slide": 0.8, "remote": 0.8, "domino": 0.75, "bigshoes": 0.75}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -92,7 +93,9 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "briefcase": "specular sheen sweep", "bosscap": "film noir",
           "slingshot": "scale punch", "brakebike": "motion smear", "well": "depth shadow", "quicksand": "sinking sand grain",
           "raincloud": "rain on glass", "ladder": "pastel dream grade", "window": "window pane frame", "pricetag": "barcode scan",
-          "spoon": "keyhole mask", "moneybag": "coin rain"}
+          "spoon": "keyhole mask", "moneybag": "coin rain",
+          "trafficlight": "stage gel wash", "ballchain": "gravity sag warp", "mushroom": "spore particles", "hamsterwheel": "rotating spoke shadows",
+          "slide": "skew shear", "remote": "VHS rewind tracking", "domino": "tile cascade", "bigshoes": "looming shadow"}
 
 
 # ---- FX for CASE 51-60
@@ -855,6 +858,97 @@ def coin_rain(out, p, k):
         m = (d < 1)[:, :, None] * k
         col_ = np.where((d < 0.75)[:, :, None], np.array([250, 205, 50], np.float32), np.array([170, 120, 20], np.float32))
         a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + col_ * m
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+
+_F11 = {}
+def gel_wash(out, k, t):
+    ph = int(t * 1.2) % 2
+    c = np.array([255, 60, 60] if ph == 0 else [255, 190, 40], np.float32)
+    f = out.astype(np.float32)
+    if "gw" not in _F11:
+        yy, xx = _grid(); _F11["gw"] = np.clip(1 - np.hypot(xx - W / 2, yy - H * 0.35) / 1300.0, 0.3, 1)[:, :, None]
+    g = _F11["gw"] * k
+    a = f * (1 - 0.35 * g) + (f * c / 255.0) * 0.35 * g + c * 0.12 * g
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def gravity_sag(out, k):
+    yy, xx = _grid()
+    top = 420.0
+    u = np.clip((yy - top) / (H - top), 0, 1)
+    sy = yy - k * 120 * np.sin(np.pi * u) * (1 - 0.3 * np.abs(xx - W / 2) / (W / 2))
+    sy = np.clip(sy, 0, H - 1).astype(np.int32)
+    a = out[sy, np.clip(xx, 0, W - 1).astype(np.int32)].astype(np.float32)
+    a = a * (1 - 0.25 * k * u[:, :, None])
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def spore_drift(out, k, t):
+    a = out.astype(np.float32); rng = np.random.RandomState(113); yy, xx = _grid()
+    for i in range(40):
+        bx = rng.uniform(0, W) + 40 * math.sin(t * 0.7 + i); sp = rng.uniform(30, 90); r = rng.uniform(5, 12)
+        by = H - ((t * sp + rng.uniform(0, H)) % (H - 420))
+        x0, x1 = int(max(0, bx - 3 * r)), int(min(W, bx + 3 * r)); y0, y1 = int(max(0, by - 3 * r)), int(min(H, by + 3 * r))
+        if x1 <= x0 or y1 <= y0: continue
+        dd = np.hypot(xx[y0:y1, x0:x1] - bx, yy[y0:y1, x0:x1] - by) / r
+        m = (np.exp(-dd ** 2) * 0.9 * k)[:, :, None]
+        a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + np.array([255, 240, 200], np.float32) * m
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def spoke_shadow(out, k, t):
+    yy, xx = _grid(); cx, cy = W / 2, H * 0.62
+    ang = np.arctan2(yy - cy, xx - cx) + t * 2.2
+    m = (0.5 + 0.5 * np.cos(ang * 8)) ** 6
+    r = np.hypot(xx - cx, yy - cy)
+    m = m * np.clip(r / 300.0, 0, 1)
+    a = out.astype(np.float32) * (1 - 0.45 * k * m[:, :, None])
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def skew_shear(out, k):
+    yy, xx = _grid()
+    sx = np.clip(xx - k * 0.18 * (yy - H * 0.6), 0, W - 1).astype(np.int32)
+    sy = np.clip(yy + k * 0.06 * (xx - W / 2), 0, H - 1).astype(np.int32)
+    return _keep(out[sy, sx], out)
+
+
+def vhs_rewind(out, k, t):
+    f = out.astype(np.float32)
+    yy = np.arange(H)
+    band = ((yy + int(t * 900)) % 520) < 60
+    shift = np.where(band, int(40 * k), 0) + (np.sin(yy * 0.05 + t * 30) * 4 * k).astype(int)
+    a = f.copy()
+    for y in np.nonzero(np.abs(shift) > 0)[0]:
+        a[y] = np.roll(f[y], int(shift[y]), 0)
+    a[band] = a[band] * (1 - 0.4 * k) + 200 * 0.4 * k
+    a = a * (1 - 0.15 * k) + a.mean(2, keepdims=True) * 0.15 * k
+    a[:, :, 0] = np.roll(a[:, :, 0], int(6 * k), 1)
+    if k > 0.05:
+        cv = a[440:520, 40:280]; cv *= 0.4
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def tile_cascade(out, p, k):
+    n = 9; w = W // n; a = out.copy()
+    for i in range(n):
+        d = np.clip(p * 1.6 - i * 0.07, 0, 1); off = int(k * 90 * math.sin(math.pi * d))
+        if off:
+            x0 = i * w; x1 = W if i == n - 1 else x0 + w
+            a[:, x0:x1] = np.roll(out[:, x0:x1], off, 0)
+            a[:, x0:x0 + 3] = (a[:, x0:x0 + 3] * 0.5).astype(np.uint8)
+    return _keep(a, out)
+
+
+def looming_shadow(out, k, t):
+    if "ls" not in _F11:
+        yy, xx = _grid()
+        e = ((xx - W / 2) / 520.0) ** 2 + ((yy - 380) / 760.0) ** 2
+        _F11["ls"] = np.clip(1.2 - e, 0, 1)[:, :, None]
+    g = _F11["ls"] * k * (0.85 + 0.15 * math.sin(t * 3))
+    a = out.astype(np.float32) * (1 - 0.7 * g) + np.array([20, 10, 30], np.float32) * 0.25 * g
     return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
 
 
@@ -1836,6 +1930,17 @@ class V5(M.V4):
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"curtain": lambda: stage_curtain(out, k, t), "oldpaper": lambda: newsprint(out, 0.75 * k), "rumorbubble": lambda: bubble_float(out, k, t),
                    "spook": lambda: spectral_glow(out, 0.8 * k, t), "tailor": lambda: stitching(out, 0.85 * k), "bosscap": lambda: noir(out, 0.75 * k)}[n]()
+        if n in ("ballchain", "slide", "domino"):
+            ln = {"ballchain": 0.8, "slide": 0.7, "domino": 0.9}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"ballchain": lambda: gravity_sag(out, q), "slide": lambda: skew_shear(out, 0.9 * q),
+                           "domino": lambda: tile_cascade(out, (t - bt) / ln, 1.0)}[n]()
+        if n in ("trafficlight", "mushroom", "hamsterwheel", "remote", "bigshoes") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"trafficlight": lambda: gel_wash(out, 0.9 * k, t), "mushroom": lambda: spore_drift(out, k, t), "hamsterwheel": lambda: spoke_shadow(out, 0.9 * k, t),
+                   "remote": lambda: vhs_rewind(out, 0.85 * k, t), "bigshoes": lambda: looming_shadow(out, 0.9 * k, t)}[n]()
         if n in ("slingshot", "brakebike", "pricetag", "moneybag"):
             ln = {"slingshot": 0.6, "brakebike": 0.7, "pricetag": 0.8, "moneybag": 0.9}[n]
             for bt in (B["rev"], B["offer"], B["esc"]):
