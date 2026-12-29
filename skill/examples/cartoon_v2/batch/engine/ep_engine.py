@@ -33,7 +33,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "teeth": 0.8, "anchor": 0.8, "bee": 0.75, "sieve": 0.8, "copier": 0.8, "ant": 0.75, "pillow": 0.8,
        "scale": 0.8, "wax": 0.75, "sponge": 0.8,
        "juggler": 0.8, "calculator": 0.8, "vane": 0.8, "knife": 0.75, "oar": 0.8, "tire": 0.8, "wallet": 0.8,
-       "icecream": 0.8, "needle": 0.75, "button": 0.95}
+       "icecream": 0.8, "needle": 0.75, "button": 0.95,
+       "kite": 0.75, "donut": 0.75, "tollgate": 0.8, "kettle": 0.8, "spring": 0.8, "phone": 0.8, "revdoor": 0.8,
+       "snowman": 0.75, "rulebook": 0.8, "glasses": 0.8}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -65,7 +67,11 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "juggler": "swirl distortion (twirl)", "calculator": "LED dot-matrix", "vane": "neon edge glow",
           "knife": "vertical motion blur (fall streaks)", "oar": "teal & orange grade", "tire": "film burn",
           "wallet": "emboss relief", "icecream": "high-key pastel grade", "needle": "pinch distortion",
-          "button": "alarm strobe (red flash + hazard stripes)"}
+          "button": "alarm strobe (red flash + hazard stripes)",
+          "kite": "pixel sort (glitch streaks)", "donut": "tiny planet (polar wrap)", "tollgate": "venetian blinds wipe",
+          "kettle": "thermal camera (heat map)", "spring": "elastic stretch (rubber warp)", "phone": "matrix code rain",
+          "revdoor": "infinite zoom (droste)", "snowman": "frosted glass + snowfall", "rulebook": "ASCII text mode",
+          "glasses": "rainbow prism (spectral split)"}
 
 
 # ---- FX for CASE 51-60
@@ -173,6 +179,142 @@ def alarm(out, k, t):
     if hh > 0:
         a[420:420 + hh] = hz[56 - hh:]; a[1640 - hh:1640] = hz[:hh]
     return _keep(a, out)
+
+
+# ---- FX for CASE 61-70
+def pixel_sort(out, k):
+    f = out.copy(); l = out.astype(np.float32).mean(2)
+    y0, y1 = 430, H; band = f[y0:y1]; lb = l[y0:y1]
+    thr = 150 - 60 * k
+    m = lb > thr
+    idx = np.argsort(np.where(m, lb, -1), axis=1, kind="stable")
+    srt = np.take_along_axis(band, idx[..., None], axis=1)
+    rows = (np.arange(y1 - y0) // 24) % 3 == 0
+    a = band.astype(np.float32); b = srt.astype(np.float32)
+    w = (rows[:, None, None] * k)
+    f[y0:y1] = np.clip(a * (1 - w) + b * w, 0, 255).astype(np.uint8)
+    return _keep(f, out)
+
+
+def tiny_planet(out, k):
+    yy, xx = _grid(); cx, cy = W / 2, 1030.0
+    dx, dy = xx - cx, yy - cy; r = np.sqrt(dx * dx + dy * dy) / 620.0; a = np.arctan2(dy, dx)
+    sx = (a / math.tau + 0.5) * (W - 1); sy = 430 + np.clip(1 - r, 0, 1) * (H - 431)
+    m = (r < 1.0).astype(np.float32)[..., None]
+    pl = out[np.clip(sy, 0, H - 1).astype(np.int32), np.clip(sx, 0, W - 1).astype(np.int32)].astype(np.float32)
+    kk = k * m
+    return _keep(np.clip(out * (1 - kk) + pl * kk, 0, 255).astype(np.uint8), out)
+
+
+def blinds(out, k):
+    f = out.copy(); n = 16; h = (H - 430) // n
+    for i in range(n):
+        y = 430 + i * h; c = int(h * k)
+        if c > 0:
+            f[y:y + c] = (f[y:y + c].astype(np.float32) * 0.15 + np.array([40, 30, 25], np.float32) * 0.85).astype(np.uint8)
+            f[y + c - 4:y + c] = np.array([230, 200, 120], np.uint8)
+    return _keep(f, out)
+
+
+_TH = None
+def thermal(out, k):
+    global _TH
+    if _TH is None:
+        xs = np.array([0, 0.25, 0.5, 0.7, 0.85, 1.0]); cs = np.array([[10, 0, 60], [90, 0, 160], [220, 30, 90], [255, 120, 0], [255, 220, 40], [255, 255, 230]], np.float32)
+        lut = np.stack([np.interp(np.linspace(0, 1, 256), xs, cs[:, c]) for c in range(3)], 1).astype(np.float32); _TH = lut
+    l = out.astype(np.float32).mean(2)
+    th = _TH[np.clip(l, 0, 255).astype(np.uint8)]
+    return _keep(np.clip(out * (1 - k) + th * k, 0, 255).astype(np.uint8), out)
+
+
+def elastic(out, k, t):
+    yy, xx = _grid()
+    nx = (xx - W / 2) / (W / 2)
+    s = 1 - 0.5 * k * (1 + 0.3 * math.sin(t * 25)) * np.exp(-((yy - 1030) / 500.0) ** 2)
+    sx = np.clip(nx * s * (W / 2) + W / 2, 0, W - 1).astype(np.int32)
+    return _keep(out[yy.astype(np.int32), sx], out)
+
+
+_MX = {}
+def matrix_rain(out, k, t):
+    if "c" not in _MX:
+        rnd = np.random.RandomState(7); _MX["c"] = (rnd.rand(W // 30) * 3 + 1.5, rnd.rand(W // 30) * 40, rnd.randint(0, 10, (W // 30, 80)))
+        _MX["f"] = font(HEAD, 30)
+    sp, ph, ch = _MX["c"]
+    im = Image.fromarray((out.astype(np.float32) * (1 - 0.55 * k) * np.array([0.5, 1.0, 0.6], np.float32) ** k).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+    for c in range(W // 30):
+        head = ((t * sp[c] * 6 + ph[c]) % 70)
+        for j in range(14):
+            row = int(head) - j
+            if row < 15 or row * 30 > H - 40:
+                continue
+            a = (1 - j / 14) * k
+            col = (200, 255, 200) if j == 0 else (40, 230, 90)
+            d.text((c * 30 + 6, row * 30), str(ch[c, row % 80]), font=_MX["f"], fill=tuple(int(v * a) for v in col))
+    return _keep(np.asarray(im), out)
+
+
+def droste(out, k):
+    a = out.astype(np.float32); res = a.copy(); sc = 1.0
+    for i in range(3):
+        sc *= 0.62; w2, h2 = int(W * sc), int(H * sc)
+        sm = np.asarray(Image.fromarray(out).resize((w2, h2), Image.BILINEAR)).astype(np.float32)
+        x0 = (W - w2) // 2; y0 = int(1030 - h2 * 1030 / H)
+        y1 = min(H, y0 + h2); res[y0:y1, x0:x0 + w2] = res[y0:y1, x0:x0 + w2] * (1 - k) + sm[:y1 - y0] * k
+        res[y0:y0 + 6, x0:x0 + w2] = res[y1 - 6:y1, x0:x0 + w2] = 255 * k + res[y0:y0 + 6, x0:x0 + w2] * (1 - k)
+    return _keep(np.clip(res, 0, 255).astype(np.uint8), out)
+
+
+_SN = {}
+def frost(out, k, t):
+    if "n" not in _SN:
+        rnd = np.random.RandomState(3); _SN["n"] = (rnd.rand(140) * W, rnd.rand(140) * H, rnd.rand(140) * 5 + 3, rnd.rand(140) * 6)
+        g = rnd.rand(H // 4, W // 4).astype(np.float32); _SN["g"] = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR)).astype(np.float32) / 255
+    yy, xx = _grid()
+    jx = np.clip(xx + (_SN["g"] - 0.5) * 18 * k, 0, W - 1).astype(np.int32); jy = np.clip(yy + (_SN["g"][::-1] - 0.5) * 18 * k, 0, H - 1).astype(np.int32)
+    f = out[jy, jx].astype(np.float32)
+    e = np.clip(1 - np.minimum(np.minimum(xx, W - xx), np.minimum(yy, H - yy)) / 260, 0, 1) ** 1.5
+    f = f * (1 - 0.6 * e[..., None] * k) + np.array([225, 240, 255], np.float32) * 0.6 * e[..., None] * k
+    f = f * (1 - 0.15 * k) + np.array([200, 225, 255], np.float32) * 0.15 * k
+    im = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+    x0, y0, r, ph = _SN["n"]
+    for i in range(len(x0)):
+        y = (y0[i] + t * 60 * r[i]) % H; x = x0[i] + 20 * math.sin(t + ph[i])
+        rr = r[i] * k
+        if rr > 0.5:
+            d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(255, 255, 255))
+    return _keep(np.asarray(im), out)
+
+
+_AS = {}
+def ascii_mode(out, k):
+    cw, chh = 14, 22
+    if "f" not in _AS:
+        _AS["f"] = font(HEAD, 22); _AS["r"] = " .:-=+*#%@"
+    sm = np.asarray(Image.fromarray(out).resize((W // cw, H // chh), Image.BOX))
+    im = Image.new("RGB", (W, H), (8, 10, 12)); d = ImageDraw.Draw(im); R = _AS["r"]
+    l = sm.astype(np.float32).mean(2)
+    for j in range(20, H // chh):
+        for i in range(W // cw):
+            v = l[j, i]
+            if v < 30:
+                continue
+            c = tuple(int(x) for x in sm[j, i])
+            d.text((i * cw, j * chh), R[min(9, int(v / 25.6))], font=_AS["f"], fill=c)
+    a = np.asarray(im).astype(np.float32)
+    return _keep(np.clip(out * (1 - k) + a * k, 0, 255).astype(np.uint8), out)
+
+
+def prism(out, k, t):
+    f = out.astype(np.float32); o = int(24 * k)
+    r = np.roll(f[..., 0], o, 1); b = np.roll(f[..., 2], -o, 1); g = np.roll(f[..., 1], o // 2, 0)
+    a = np.stack([r, g, b], 2)
+    hue = (_XX * 2 + _YY + t * 0.4) % 1.0
+    rb = np.stack([np.abs(hue * 6 - 3) - 1, 2 - np.abs(hue * 6 - 2), 2 - np.abs(hue * 6 - 4)], 2)
+    rb = np.clip(rb, 0, 1) * 255
+    a = a * (1 - 0.3 * k) + rb * 0.3 * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
 
 
 def fr(x):
@@ -1111,6 +1253,18 @@ class V5(M.V4):
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             out = {"oar": lambda: teal_orange(out, k), "tire": lambda: film_burn(out, 0.8 * k, t),
                    "icecream": lambda: highkey(out, 0.85 * k)}[n]()
+        if n in ("kite", "donut", "tollgate", "spring", "revdoor", "rulebook", "glasses"):
+            ln = {"kite": 0.6, "donut": 0.7, "tollgate": 0.6, "spring": 0.6, "revdoor": 0.7, "rulebook": 0.6, "glasses": 0.6}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"kite": lambda: pixel_sort(out, q), "donut": lambda: tiny_planet(out, q), "tollgate": lambda: blinds(out, q),
+                           "spring": lambda: elastic(out, q, t), "revdoor": lambda: droste(out, q), "rulebook": lambda: ascii_mode(out, q),
+                           "glasses": lambda: prism(out, q, t)}[n]()
+        if n in ("kettle", "phone", "snowman") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"kettle": lambda: thermal(out, 0.8 * k), "phone": lambda: matrix_rain(out, 0.85 * k, t),
+                   "snowman": lambda: frost(out, 0.9 * k, t)}[n]()
         if n == "mic":
             for bt in (B["rev"], B["offer"], B["esc"]):
                 if 0 <= t - bt < 0.3:
