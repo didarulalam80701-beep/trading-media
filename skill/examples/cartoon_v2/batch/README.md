@@ -16,7 +16,7 @@ The `engine/` folder holds the code and the assets:
 If `engine/` is missing (new container), rebuild it:
 1. Copy `fomo2.py`, `fomo3_bloom.py` (as `fomo3.py`) and `fomo4.py` from `ep03_revenge_bull`.
 2. Run `build_assets.py` to make the `L_*.png` and `ghost/` assets.
-3. Add the files from this folder.
+3. Add the files from this folder's `engine/` (it is the current copy of the code).
 
 ## Story template (13 lines = 13 scenes)
 
@@ -76,3 +76,8 @@ Then append the 0.1 s cover, mix (SKILL.md command) and run QA: ffprobe, freezed
 3. TikTok settings: `PUBLIC_TO_EVERYONE`, `allowComment` true, `musicUsageConfirmed` true (owner accepted 2026-12-29), `isAiGenerated` true.
 4. Publish with `vidiq_social_post_publish`.
 5. Slots: 11:00 and 19:00 Dhaka, the next free ones.
+
+## Batches so far
+- `episodes.py` DAY 4-13, `episodes2.py` DAY 14-23, `episodes3.py` DAY 24-30 (series 1 "শূন্য থেকে trading").
+- `episodes_s2.py` series 2 "Chart গোয়েন্দা" CASE 1-10: same template, plus `badge`, `helper: detective`, the lens at the twist and `caption2`.
+- `engine/postinfo.py <ep>` prints the QA, title and captions; `engine/vidiq_put.sh` sends the file to vidIQ's upload URL.

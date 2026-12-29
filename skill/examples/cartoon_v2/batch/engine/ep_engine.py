@@ -18,11 +18,25 @@ from fomo3 import V, F, W, H, FPS, INK, clamp, ease_out, pop, put, headline, rr,
 import villains as VL
 
 VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "spider": 0.8, "elephant": 0.8, "wolf": 0.9,
-       "octopus": 0.78, "bat": 0.72, "peacock": 0.8}
+       "octopus": 0.78, "bat": 0.72, "peacock": 0.8,
+       "goldfish": 0.85, "crab": 0.72, "sheep": 0.85, "cat": 0.85, "frog": 0.85, "robot": 0.9, "rat": 0.85, "owl": 0.85,
+       "lion": 0.78, "mosquito": 0.9,
+       "bull": 0.8, "rabbit": 0.8, "parrot": 0.8, "chameleon": 0.85, "turtle": 0.8, "shadow": 0.85, "detective": 0.85,
+       "wick": 0.85, "doji": 0.8, "engulf": 0.8, "floor": 0.8, "wall": 0.8, "balloon": 0.85, "ruler": 0.85, "thermo": 0.8,
+       "gap": 0.85, "newsbomb": 0.85}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
-          "bat": "light rays (god rays)"}
+          "bat": "light rays (god rays)",
+          "peacock": "camera flash pops", "goldfish": "echo trail (fading ghost copies)", "crab": "camera shake (screen shake)",
+          "sheep": "crowd instancing (many copies)", "cat": "zoom punch", "frog": "jump arc with anticipation + overshoot",
+          "robot": "CRT scanlines + glitch", "rat": "falling coin particles", "owl": "vignette (dark edges, moonlight)",
+          "lion": "shockwave ring (roar)", "mosquito": "buzz path (motion path)",
+          "bull": "color grading pulse (red rage)", "rabbit": "desaturation (fear grade)", "parrot": "speed lines (radial burst)",
+          "chameleon": "hue cycling", "turtle": "film grain + sepia", "shadow": "god rays (volumetric light)", "detective": "spotlight",
+          "wick": "lens distortion (magnifier)", "doji": "split toning", "engulf": "radial zoom blur", "floor": "screen crack overlay",
+          "wall": "rack focus (depth of field)", "balloon": "heat haze (wave displacement)", "ruler": "stroke draw-on",
+          "thermo": "color temperature grade (warm)", "gap": "frame hold stutter (time remap)", "newsbomb": "ticker tape crawl"}
 
 
 def fr(x):
@@ -165,21 +179,186 @@ def chip(txt, i):
     return shadowed(im, 10, 8, 0.4)
 
 
-def dayN(n):
+def dayN(n, top="DAY", mid=None, color=(226, 62, 62)):
+    mid = mid or f"{n}/30"
     im = rr(200, 190, 30, (255, 255, 255, 255), outline=INK + (255,), width=5); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, 199, 62), 30, fill=(226, 62, 62, 255)); d.rectangle((0, 34, 199, 62), fill=(226, 62, 62, 255))
-    d.text((100, 33), "DAY", font=font(HEAD, 40), fill=(255, 255, 255), anchor="mm")
-    d.text((100, 124), f"{n}/30", font=font(HEAD, 82 if n < 10 else 70), fill=INK, anchor="mm")
+    d.rounded_rectangle((0, 0, 199, 62), 30, fill=color + (255,)); d.rectangle((0, 34, 199, 62), fill=color + (255,))
+    d.text((100, 33), top, font=font(HEAD, 40), fill=(255, 255, 255), anchor="mm")
+    d.text((100, 124), mid, font=font(HEAD, 82 if len(mid) < 4 else 70), fill=INK, anchor="mm")
     return shadowed(im, 8, 6, 0.35)
 
 
+def coins_fall(lay, t, cx, cy, w, n=10):
+    d = ImageDraw.Draw(lay)
+    for i in range(n):
+        q = fr(t * 0.6 + i * 0.37)
+        x = cx + (fr(i * 0.71) - 0.5) * w + 30 * math.sin(t * 2 + i)
+        y = cy - 500 + q * 1100
+        r = 26
+        a = int(255 * min(1, (1 - q) * 2))
+        d.ellipse((x - r, y - r * abs(math.cos(t * 4 + i)) - 3, x + r, y + r * abs(math.cos(t * 4 + i)) + 3), fill=(255, 200, 40, a), outline=INK + (a,), width=4)
+
+
+def shock(lay, t, t0, cx, cy):
+    q = (t - t0) / 0.6
+    if 0 <= q <= 1:
+        d = ImageDraw.Draw(lay); r = 80 + 700 * q
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 240, 200, int(220 * (1 - q))), width=int(26 * (1 - q)) + 3)
+
+
+def scanlines(out, k):
+    o = out.astype(np.float32)
+    o[::4] *= 1 - 0.35 * k
+    sh = int(30 * k)
+    if sh:
+        o[600:700] = np.roll(o[600:700], sh, axis=1); o[1300:1360] = np.roll(o[1300:1360], -sh, axis=1)
+    return np.clip(o, 0, 255).astype(np.uint8)
+
+
+_VIG = {}
+
+
+def vignette(out, k):
+    if "m" not in _VIG:
+        yy, xx = np.mgrid[0:H, 0:W]
+        r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
+        _VIG["m"] = np.clip((r - 0.55) / 0.6, 0, 1)[..., None].astype(np.float32)
+    o = out.astype(np.float32) * (1 - 0.75 * k * _VIG["m"])
+    return np.clip(o, 0, 255).astype(np.uint8)
+
+
 # ============================================================ video
+def red_pulse(out, k):
+    a = out.astype(np.float32); a[..., 0] = a[..., 0] * (1 + 0.35 * k) + 40 * k; a[..., 1] *= 1 - 0.25 * k; a[..., 2] *= 1 - 0.25 * k
+    return np.clip(a, 0, 255).astype(np.uint8)
+
+
+def desat(out, k):
+    a = out.astype(np.float32); g = a.mean(axis=2, keepdims=True)
+    return np.clip(a * (1 - k) + g * k, 0, 255).astype(np.uint8)
+
+
+def sepia_grain(out, k, t):
+    a = out.astype(np.float32); g = a.mean(axis=2)
+    sep = np.stack([g * 1.07 + 20, g * 0.95 + 8, g * 0.78], axis=2)
+    rng = np.random.default_rng(int(t * 60))
+    n = rng.normal(0, 18, (H // 4, W // 4)).repeat(4, 0).repeat(4, 1)[:H, :W, None]
+    a = a * (1 - k) + (sep + n) * k
+    return np.clip(a, 0, 255).astype(np.uint8)
+
+
+def speed_lines(out, k, t, cx=540, cy=900):
+    im = Image.fromarray(out).convert("RGBA"); L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    rng = np.random.default_rng(int(t * 30))
+    for i in range(40):
+        a = rng.uniform(0, 2 * math.pi); r0 = rng.uniform(420, 600); r1 = r0 + rng.uniform(300, 900)
+        d.line((cx + r0 * math.cos(a), cy + r0 * math.sin(a), cx + r1 * math.cos(a), cy + r1 * math.sin(a)), fill=(255, 255, 255, int(170 * k)), width=int(rng.uniform(4, 12)))
+    im.alpha_composite(L); return np.asarray(im.convert("RGB"))
+
+
+def god_rays(out, k, t, cx=540, cy=700):
+    im = Image.fromarray(out).convert("RGBA"); L = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
+    for i in range(14):
+        a = math.radians(i * 360 / 14 + t * 12); b = a + math.radians(9)
+        d.polygon([(cx, cy), (cx + 2200 * math.cos(a), cy + 2200 * math.sin(a)), (cx + 2200 * math.cos(b), cy + 2200 * math.sin(b))], fill=(255, 240, 180, int(70 * k)))
+    L = L.filter(ImageFilter.GaussianBlur(18)); im.alpha_composite(L); return np.asarray(im.convert("RGB"))
+
+
+def badge(E):
+    if E.get("badge"):
+        return dayN(E["day"], *E["badge"], color=(40, 110, 200))
+    return dayN(E["day"])
+
+
+def lens(out, k, cx, cy, r=210, z=1.7):
+    if k <= 0:
+        return out
+    im = Image.fromarray(out); rr_ = int(r / z)
+    crop = im.crop((cx - rr_, cy - rr_, cx + rr_, cy + rr_)).resize((2 * r, 2 * r), Image.BICUBIC)
+    m = Image.new("L", (2 * r, 2 * r), 0); ImageDraw.Draw(m).ellipse((0, 0, 2 * r - 1, 2 * r - 1), fill=int(255 * k))
+    im.paste(crop, (cx - r, cy - r), m)
+    d = ImageDraw.Draw(im); a = int(255 * k)
+    d.line((cx + int(r * .7), cy + int(r * .7), cx + int(r * 1.35), cy + int(r * 1.35)), fill=(90, 50, 20), width=34)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(30, 20, 30), width=18)
+    d.arc((cx - r + 30, cy - r + 30, cx + r - 30, cy + r - 30), 200, 250, fill=(255, 255, 255), width=10)
+    return np.asarray(im) if a > 0 else out
+
+
+def split_tone(out, k):
+    f = out.astype(np.float32); lum = f.mean(axis=2, keepdims=True) / 255
+    sh = np.array([20, 120, 140], np.float32); hi = np.array([255, 160, 60], np.float32)
+    tone = sh * (1 - lum) + hi * lum
+    return np.clip(f * (1 - 0.35 * k) + tone * 0.35 * k, 0, 255).astype(np.uint8)
+
+
+def zoom_blur(out, k, cx=540, cy=1000):
+    im = Image.fromarray(out); acc = out.astype(np.float32)
+    for i in range(1, 5):
+        z = 1 + 0.03 * k * i
+        b = im.resize((int(W * z), int(H * z)), Image.BILINEAR)
+        l, tp = int(cx * z - cx), int(cy * z - cy)
+        acc += np.asarray(b.crop((l, tp, l + W, tp + H)), np.float32)
+    return (acc / 5).astype(np.uint8)
+
+
+def crack(out, k, seed=3):
+    im = Image.fromarray(out); d = ImageDraw.Draw(im); rnd = np.random.RandomState(seed)
+    cx, cy = 560, 900
+    for a in range(9):
+        ang = a * 0.7 + rnd.rand() * 0.4; x, y = cx, cy
+        for j in range(int(6 * k) + 1):
+            nx, ny = x + math.cos(ang) * 120 + rnd.randn() * 30, y + math.sin(ang) * 120 + rnd.randn() * 30
+            d.line((x, y, nx, ny), fill=(240, 245, 255), width=7); d.line((x + 3, y + 3, nx + 3, ny + 3), fill=(30, 30, 40), width=3)
+            x, y = nx, ny
+    return np.asarray(im)
+
+
+def rack_blur(out, k):
+    if k <= 0.02:
+        return out
+    return np.asarray(Image.fromarray(out).filter(ImageFilter.GaussianBlur(14 * k)))
+
+
+def haze(out, k, t):
+    a = out.copy(); ys = np.arange(H)
+    sh = (k * 12 * np.sin(ys / 38.0 + t * 9)).astype(int)
+    for y in range(0, H, 4):
+        a[y:y + 4] = np.roll(out[y:y + 4], sh[y], axis=1)
+    return a
+
+
+def draw_on(out, prog, broke=0.0):
+    im = Image.fromarray(out); d = ImageDraw.Draw(im)
+    x0, y0, x1, y1 = 80, 1500, 1000, 700
+    xe, ye = x0 + (x1 - x0) * prog, y0 + (y1 - y0) * prog
+    col_ = (255, 220, 60) if broke < 0.5 else (230, 70, 70)
+    d.line((x0, y0 + 30 * broke, xe, ye + 60 * broke), fill=(30, 20, 30), width=22); d.line((x0, y0 + 30 * broke, xe, ye + 60 * broke), fill=col_, width=12)
+    return np.asarray(im)
+
+
+def warm(out, k):
+    f = out.astype(np.float32)
+    f[..., 0] *= 1 + 0.22 * k; f[..., 1] *= 1 + 0.05 * k; f[..., 2] *= 1 - 0.25 * k
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
+def ticker(out, t, k=1.0):
+    im = Image.fromarray(out); d = ImageDraw.Draw(im)
+    d.rectangle((0, 1700, W, 1790), fill=(200, 30, 40)); d.rectangle((0, 1700, 230, 1790), fill=(20, 20, 30))
+    d.text((115, 1745), "BREAKING", font=font(HEAD, 46), fill=(255, 255, 255), anchor="mm")
+    msg = "NEWS SPIKE  •  HIGH VOLATILITY  •  SPREAD WIDE  •  WAIT 15 MIN  •  "
+    f = font(HEAD, 50); wmsg = d.textlength(msg, font=f); x = 240 - (t * 260) % wmsg
+    while x < W:
+        d.text((x, 1745), msg, font=f, fill=(255, 255, 255), anchor="lm"); x += wmsg
+    return np.asarray(im)
+
+
 class V5(M.V4):
     def __init__(self, spec):
         M.V4.__init__(self, spec)
         E = spec["ep"]; self.E = E
         self.vn = E["villain"]; self.vf = VL.VIL[self.vn]; self.vs = VSC[self.vn]
-        self.day = dayN(E["day"])
+        self.day = badge(E)
         self.loss = {v: M.loss_card(v) for v in E["loss"]}
         self.b1 = bubble(E["offer1"], RED); self.b2 = bubble(E["offer2"], RED)
         rl = E["rule"]
@@ -202,6 +381,31 @@ class V5(M.V4):
                 crop = crop.resize((max(1, nw), max(1, nh)), Image.BILINEAR)
                 A.alpha_composite(crop, (int((bb[0] + bb[2]) / 2 - nw / 2), int(bb[3] - nh)))
             return
+        if self.vn == "goldfish" and sil < 0.5:  # echo trail: fading ghost copies (it forgets)
+            for k, a in ((3, 0.12), (2, 0.2), (1, 0.32)):
+                g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+                self.vf(g, x + 70 * k * sc, y - 10 * k * sc * math.sin(t * 3), sc, t - 0.12 * k, mood, sil)
+                g.putalpha(g.split()[3].point(lambda v, a=a: int(v * a)))
+                A.alpha_composite(g)
+        if self.vn == "frog" and sil < 0.5 and mood != "sad":  # jump arc: crouch (anticipation), leap, overshoot squash
+            ph = fr(t * 0.8)
+            if ph < 0.2:
+                sq, hop = 1 + 0.25 * math.sin(ph / 0.2 * math.pi), 0
+            elif ph < 0.6:
+                q = (ph - 0.2) / 0.4; sq, hop = 0.85, math.sin(q * math.pi)
+            else:
+                q = (ph - 0.6) / 0.4; sq, hop = 1 + 0.18 * math.exp(-5 * q) * math.cos(q * 12), 0
+            g = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            self.vf(g, x, y - 260 * hop * sc, sc, t, mood, sil)
+            bb = g.getbbox()
+            if bb:
+                crop = g.crop(bb); cw, chh = crop.size
+                nw, nh = int(cw * sq), int(chh / sq)
+                crop = crop.resize((max(1, nw), max(1, nh)), Image.BILINEAR)
+                A.alpha_composite(crop, (int((bb[0] + bb[2]) / 2 - nw / 2), int(bb[3] - nh)))
+            return
+        if self.vn == "mosquito" and sil < 0.5:  # buzz motion path
+            x += 60 * sc * math.sin(t * 5.3); y += 40 * sc * math.sin(t * 7.1)
         self.vf(A, x, y, sc, t, mood, sil)
 
     def vil_lunge(self, A, t, x, y, sc, vx, mood="evil"):
@@ -226,16 +430,100 @@ class V5(M.V4):
             web(A, t, x, y - 80, (t - self.S[where][0]) / 1.2 + 0.2)
         elif n == "octopus" and where in ("name", "offer", "quad", "loss2"):
             bubbles(A, t, x, y + 300, 600)
+        elif n == "sheep" and where in ("name", "offer", "quad") and t >= B["rev"]:
+            for i, (dx, dy, k) in enumerate(((-330, -60, 0.5), (300, -90, 0.45), (-200, 120, 0.38), (420, 110, 0.35), (120, -200, 0.32))):
+                VL.sheep(A, x + dx, y + dy, k * self.vs, t + i * 0.4, "evil", 0.0)
+        elif n == "rat" and where in ("quad", "loss2"):
+            coins_fall(A, t, x, y, 500)
+        elif n == "lion" and where in ("name", "offer"):
+            shock(A, t, B["rev"] if where == "name" else B["esc"], x, y - 100)
         elif n == "bat" and where == "calm" and t >= B["defeat"] - 0.3:
             rays(A, t, 820, 1200, clamp((t - B["defeat"] + 0.3) / 0.4))
 
+    def helper(self, A, t, where):
+        if self.E.get("helper") != "detective":
+            return
+        B = self.B
+        if where == "truth" and t < B["flip_end"]:
+            return
+        t0 = B["flip_end"] if where == "truth" else -9
+        q = ease_out(clamp((t - t0) / 0.5))
+        VL.detective(A, 600 + 500 * (1 - q), 1590, 0.46, t, "happy")
+
     def frame(self, t):
+        B0 = getattr(self, "B", None)
+        if self.vn == "gap" and B0:  # frame-hold stutter around the reveal and the losses
+            for bt in (B0["rev"], B0["loss1"], B0["loss2"]):
+                if 0 <= t - bt < 0.6:
+                    t = bt + math.floor((t - bt) * 8) / 8
         out = M.V4.frame(self, t)
         n = self.vn; B = self.B
+        le = min(B["flip_end"] + 1.6, self.S["rule"][0] - 0.05)
+        if self.E.get("helper") == "detective" and B["flip_end"] <= t < le:
+            q = t - B["flip_end"]; k = min(1, q / 0.3) * min(1, (le - t) / 0.3)
+            out = lens(out, k, 850, 1420, 230, 1.6)
+        if n == "doji" and B["rev"] <= t < B["flip"]:
+            out = split_tone(out, min(1, (t - B["rev"]) / 0.5))
+        if n == "engulf":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.4:
+                    out = zoom_blur(out, 1 - (t - bt) / 0.4)
+        if n == "floor":
+            for i, bt in enumerate((B["loss1"], B["loss2"])):
+                if 0 <= t - bt < 0.9:
+                    out = crack(out, min(1, (t - bt) / 0.15), 3 + i)
+        if n == "wall":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.5:
+                    out = rack_blur(out, 1 - (t - bt) / 0.5)
+        if n == "balloon" and B["rev"] <= t < B["flip"]:
+            out = haze(out, min(1, (t - B["rev"]) / 0.5), t)
+        if n == "ruler" and B["offer"] - 0.3 <= t < B["flip"]:
+            out = draw_on(out, clamp((t - B["offer"] + 0.3) / 0.8), 1.0 if t >= B["loss1"] else 0.0)
+        if n == "thermo" and B["rev"] <= t < B["flip"]:
+            out = warm(out, min(1, (t - B["rev"]) / 1.5))
+        if n == "newsbomb" and B["rev"] <= t < B["flip"]:
+            out = ticker(out, t)
         if n == "storm":  # lightning flash on beats
             for bt in (B["rev"], B["loss1"], B["loss2"]):
                 if 0 <= t - bt < 0.12:
                     out = np.clip(out.astype(np.float32) * 0.6 + 255 * 0.4, 0, 255).astype(np.uint8)
+        if n == "peacock":  # camera flash pops
+            for bt in (B["rev"], B["offer"], B["esc"], B["flip"]):
+                if 0 <= t - bt < 0.1:
+                    out = np.clip(out.astype(np.float32) * 0.45 + 255 * 0.55, 0, 255).astype(np.uint8)
+        if n == "crab":  # camera shake on the losses
+            for bt in (B["loss1"], B["loss2"]):
+                if 0 <= t - bt < 0.4:
+                    k = 1 - (t - bt) / 0.4
+                    out = np.roll(out, (int(26 * k * math.sin(t * 90)), int(20 * k * math.cos(t * 70))), axis=(1, 0))
+        if n == "cat":  # zoom punch
+            for bt in (B["rev"], B["esc"], B["flip"]):
+                if 0 <= t - bt < 0.25:
+                    z = 1 + 0.08 * (1 - (t - bt) / 0.25)
+                    im = Image.fromarray(out).resize((int(W * z), int(H * z)), Image.BILINEAR)
+                    l, tp = (im.size[0] - W) // 2, (im.size[1] - H) // 2
+                    out = np.asarray(im.crop((l, tp, l + W, tp + H)))
+        if n == "robot":  # CRT scanlines + glitch
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.5:
+                    out = scanlines(out, 1 - (t - bt) / 0.5)
+        if n == "owl" and B["rev"] <= t < B["flip"]:  # dark vignette (night) until the twist
+            out = vignette(out, min(1, (t - B["rev"]) / 0.5))
+        if n == "bull":  # red rage color grade pulse on the losses and the escalation
+            for bt in (B["loss1"], B["esc"], B["loss2"]):
+                if 0 <= t - bt < 0.6:
+                    out = red_pulse(out, 1 - (t - bt) / 0.6)
+        if n == "rabbit" and B["rev"] <= t < B["flip"]:  # fear desaturation until the twist
+            out = desat(out, 0.75 * min(1, (t - B["rev"]) / 0.5))
+        if n == "parrot":  # speed-line burst when the tip is shouted
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.4:
+                    out = speed_lines(out, 1 - (t - bt) / 0.4, t)
+        if n == "turtle" and B["loss1"] - 0.3 <= t < B["flip"]:  # old-film sepia + grain while hoping
+            out = sepia_grain(out, 0.7 * min(1, (t - B["loss1"] + 0.3) / 0.5), t)
+        if n == "shadow" and B["flip_end"] <= t < B["defeat"] + 0.6:  # god rays: the light that beats the shadow
+            out = god_rays(out, min(1, (t - B["flip_end"]) / 0.6), t)
         if n == "fox":  # RGB-split glitch on the reveal and the twist
             for bt in (B["rev"], B["flip"]):
                 if 0 <= t - bt < 0.35:
@@ -326,12 +614,14 @@ class V5(M.V4):
             self.vil(A, 760 + 80 * q, 1480, 0.5 * (1 - 0.3 * q), t, "sad" if q > 0.4 else "evil")
             put(U, self.coin, 760, 950, 0.55 + 0.02 * math.sin(t * 4), 8 * math.sin(t * 2), 1, key=("coinS", 0))
         self.theme(A, U, t, "truth")
+        self.helper(A, t, "truth")
 
     def v2_rule(self, A, U, t, lt, B, flip):
         on = t >= B["big"] - 0.1
         s, al = pop(t, self.S["rule"][0] + 0.1, 0.28)
         bump = 0.07 if (B["big"] - 0.1 <= t < B["big"] + 0.1) else 0
         put(U, self.rc[on], 560, 980, s * (1 + bump + 0.012 * math.sin(t * 4)), 0, al, key=("rule", on, bump > 0))
+        self.helper(A, t, "rule")
 
     def v2_calm(self, A, U, t, lt, B, flip):
         for i, k in enumerate(("c1", "c2", "c3")):
@@ -339,6 +629,7 @@ class V5(M.V4):
                 s, al = pop(t, B[k] - 0.1, 0.25)
                 put(U, self.chips[i], 560, 760 + i * 190, s * 0.95, (-3, 2, -2)[i], al, key=("chip", i))
         self.theme(A, U, t, "calm")
+        self.helper(A, t, "calm")
         if t >= B["defeat"] - 0.1:
             s, al = pop(t, B["defeat"] - 0.1, 0.35)
             self.vil(A, 820, 1560, 0.5 * s, t, "sad")
@@ -432,7 +723,7 @@ def build_spec(ep_dir):
               Hd(T(segs[10]), E["cta_head"], "yellow", 120), Hd(B["comment"], "কমেন্টে লিখুন!", "yellow", 160),
               Hd(B["comment"] + 0.6, "হ্যাঁ অথবা না", "white", 110, "sub"),
               Hd(T(segs[11]), "পরের পর্বে...", "white", 160), Hd(B["nextv"], E["next_name"] + "!", "red", 170),
-              Hd(B["nextv"] + 0.3, f"DAY {E['day'] + 1}", "white", 110, "sub"),
+              Hd(B["nextv"] + 0.3, E.get('next_sub', f"DAY {E['day'] + 1}"), "white", 110, "sub"),
               Hd(T(segs[12]), "আমার সাথে শিখুন", "white", 140), Hd(B["j_now"], "JOIN করুন!", "yellow", 190)]
     heads.sort(key=lambda h: h["t"])
     vs = E.get("vsfx", "laugh")
@@ -523,7 +814,7 @@ def cover(ep_dir):
     put(frm, headline(E["cover"][0], "red", 280), 540, 330)
     put(frm, headline(E["cover"][1], "white", 150), 540, 560)
     put(frm, headline(E["cover"][2], "yellow", 190), 540, 760)
-    put(frm, dayN(E["day"]), 140, 140)
+    put(frm, badge(E), 140, 140)
     pill = rr(700, 110, 55, (255, 210, 40, 255), outline=INK + (255,), width=6)
     mtext(ImageDraw.Draw(pill), (350, 56), E["vname"], 64, INK)
     put(frm, pill, 540, 1810)
