@@ -1264,3 +1264,176 @@ def mic(lay, cx, cy, sc, t, mood="evil", sil=0.0):
 
 VIL.update({"leech": leech, "clock": clock, "fire": fire, "rocket": rocket, "shovel": shovel, "eraser": eraser,
             "magnifier": magnifier, "scissors": scissors, "seesaw": seesaw, "mic": mic})
+
+
+# ---------------- CASE 31-40
+def banana(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 31 'পিচ্ছিল কলা' (slippage: market orders in fast moves fill at a worse price)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 10 * sc * math.sin(t * 4)
+    _limbs(d, cx, cy, sc, t, o, 150, -20, 200, s)
+    outer = [(-60, -330), (40, -320), (150, -200), (200, -20), (170, 160), (60, 260), (-80, 280), (-40, 180), (40, 60), (40, -120), (-20, -260)]
+    d.polygon(P(cx, cy, sc, outer), fill=col((250, 215, 60), s), outline=o, width=lw(sc, 10))
+    if not s:
+        d.polygon(P(cx, cy, sc, [(-60, -330), (-20, -260), (-90, -380)]), fill=(120, 90, 40, 255), outline=o, width=lw(sc, 6))
+        for k in (-1, 1):  # peel flaps
+            d.polygon(P(cx, cy, sc, [(k * 20 + 20, 200), (k * 170 + 20, 330), (k * 60 + 20, 260)]), fill=(250, 225, 110, 255), outline=o, width=lw(sc, 6))
+    _face(d, cx + 90 * sc, cy - 40 * sc, sc, mood, s, w=36, r=22, dx=44)
+    if not s:
+        d.text((cx + 40 * sc, cy + 200 * sc), "SLIP", font=font(HEAD, max(8, int(54 * sc))), fill=(230, 70, 70, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def butterfly(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 32 'ছটফটে প্রজাপতি' (closing winning trades far too early)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    fl = 0.65 + 0.35 * abs(math.sin(t * 8)); cy += 16 * sc * math.sin(t * 3)
+    for sgn in (-1, 1):
+        up = [(0, -60), (sgn * 280 * fl, -330), (sgn * 330 * fl, -120), (sgn * 60, 0)]
+        lo = [(0, 20), (sgn * 250 * fl, 80), (sgn * 200 * fl, 260), (sgn * 40, 120)]
+        d.polygon(P(cx, cy, sc, up), fill=col((240, 120, 200), s), outline=o, width=lw(sc, 9))
+        d.polygon(P(cx, cy, sc, lo), fill=col((150, 110, 230), s), outline=o, width=lw(sc, 9))
+        if not s:
+            d.ellipse((cx + sgn * 170 * fl * sc - 40 * sc, cy - 220 * sc, cx + sgn * 170 * fl * sc + 40 * sc, cy - 140 * sc), fill=(255, 240, 120, 255), outline=o, width=lw(sc, 5))
+        d.line(P(cx, cy, sc, [(sgn * 20, -170), (sgn * 90, -300)]), fill=o, width=lw(sc, 7))
+    d.ellipse((cx - 70 * sc, cy - 190 * sc, cx + 70 * sc, cy + 220 * sc), fill=col((70, 60, 80), s), outline=o, width=lw(sc, 9))
+    _face(d, cx, cy - 90 * sc, sc, mood, s, w=26, r=16, dx=28)
+    if not s:
+        d.text((cx, cy + 300 * sc), "+$5 EXIT", font=font(HEAD, max(8, int(50 * sc))), fill=(255, 230, 60, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def paperboat(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 33 'কাগজের নৌকা' (trading a strategy that was never backtested)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    rk = 0.12 * math.sin(t * 3); cy += 10 * sc * math.sin(t * 3)
+    def R(pts):
+        return [(x * math.cos(rk) - y * math.sin(rk), x * math.sin(rk) + y * math.cos(rk)) for x, y in pts]
+    d.polygon(P(cx, cy, sc, R([(-300, 40), (300, 40), (200, 220), (-200, 220)])), fill=col((240, 240, 235), s), outline=o, width=lw(sc, 10))
+    d.polygon(P(cx, cy, sc, R([(-170, 40), (0, -330), (170, 40)])), fill=col((225, 225, 220), s), outline=o, width=lw(sc, 10))
+    if not s:
+        d.line(P(cx, cy, sc, R([(0, -330), (0, 40)])), fill=(180, 180, 175, 255), width=lw(sc, 5))
+        d.text((cx, cy + 150 * sc), "NO TEST", font=font(HEAD, max(8, int(48 * sc))), fill=(230, 70, 70, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+    _face(d, cx, cy - 90 * sc, sc, mood, s, w=34, r=22, dx=46)
+
+
+def bell(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 34 'Opening ঘণ্টা' (jumping in during the wild first minutes of the session open)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    sw = 0.18 * math.sin(t * 7)
+    def R(pts):
+        return [(x * math.cos(sw) - (y + 300) * math.sin(sw), x * math.sin(sw) + (y + 300) * math.cos(sw) - 300) for x, y in pts]
+    d.line(P(cx, cy, sc, [(0, -400), (0, -300)]), fill=o, width=lw(sc, 14))
+    body = [(-70, -300), (70, -300), (150, -150), (190, 100), (260, 180), (-260, 180), (-190, 100), (-150, -150)]
+    d.polygon(P(cx, cy, sc, R(body)), fill=col((240, 190, 50), s), outline=o, width=lw(sc, 10))
+    cl = R([(0, 230)])[0]
+    d.ellipse((cx + (cl[0] - 45) * sc, cy + (cl[1] - 45) * sc, cx + (cl[0] + 45) * sc, cy + (cl[1] + 45) * sc), fill=col((200, 140, 40), s), outline=o, width=lw(sc, 8))
+    if not s:
+        for k in (1, 2):  # ring waves
+            a = (t * 2 + k * 0.5) % 1
+            d.arc((cx - (300 + 120 * a) * sc, cy - (250 + 120 * a) * sc, cx + (300 + 120 * a) * sc, cy + (250 + 120 * a) * sc), 300, 360, fill=(255, 230, 60, int(255 * (1 - a))), width=lw(sc, 8))
+    fc = R([(0, -30)])[0]
+    _face(d, cx + fc[0] * sc, cy + fc[1] * sc, sc, mood, s, w=36, r=22, dx=48)
+    if not s:
+        d.text((cx, cy + 340 * sc), "OPEN!", font=font(HEAD, max(8, int(56 * sc))), fill=(255, 230, 60, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def star(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 35 'দূরের তারা' (a take-profit target so far away price never reaches it)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 12 * sc * math.sin(t * 2.5)
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5; r = 280 if k % 2 == 0 else 120
+        pts.append((r * math.cos(a), r * math.sin(a)))
+    d.polygon(P(cx, cy, sc, pts), fill=col((255, 220, 70), s), outline=o, width=lw(sc, 10))
+    _face(d, cx, cy - 10 * sc, sc, mood, s, w=34, r=22, dx=46)
+    if not s:
+        d.text((cx, cy + 300 * sc), "TP 500 PIPS", font=font(HEAD, max(8, int(46 * sc))), fill=(255, 255, 255, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def crown(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 36 'জয়ের মুকুট' (overconfidence after a winning streak)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 10 * sc * math.sin(t * 3)
+    _limbs(d, cx, cy, sc, t, o, 230, 0, 180, s)
+    pts = [(-250, 180), (-280, -200), (-140, -40), (0, -300), (140, -40), (280, -200), (250, 180)]
+    d.polygon(P(cx, cy, sc, pts), fill=col((245, 200, 60), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for x, y, c in ((-280, -200, (230, 70, 70)), (0, -300, (70, 160, 240)), (280, -200, (90, 200, 110))):
+            d.ellipse((cx + (x - 34) * sc, cy + (y - 34) * sc, cx + (x + 34) * sc, cy + (y + 34) * sc), fill=c + (255,), outline=o, width=lw(sc, 6))
+        d.rectangle((cx - 250 * sc, cy + 120 * sc, cx + 250 * sc, cy + 180 * sc), fill=(220, 170, 40, 255), outline=o, width=lw(sc, 6))
+        d.text((cx, cy + 150 * sc), "3 WINS", font=font(HEAD, max(8, int(40 * sc))), fill=(255, 255, 255, 255), anchor="mm", stroke_width=lw(sc, 4), stroke_fill=o)
+    _face(d, cx, cy - 10 * sc, sc, mood, s, w=36, r=22, dx=50)
+
+
+def telescope(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 37 'একচোখা দূরবীন' (confirmation bias: only looking for reasons to buy)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 3)
+    for sgn in (-1, 1):  # tripod
+        d.line(P(cx, cy, sc, [(0, 60), (sgn * 170, 300)]), fill=o, width=lw(sc, 14))
+    d.line(P(cx, cy, sc, [(0, 60), (0, 300)]), fill=o, width=lw(sc, 14))
+    tube = [(-260, -40), (180, -220), (230, -110), (-210, 70)]
+    d.polygon(P(cx, cy, sc, tube), fill=col((120, 90, 200), s), outline=o, width=lw(sc, 10))
+    d.ellipse((cx + 170 * sc, cy - 250 * sc, cx + 290 * sc, cy - 80 * sc), fill=col((170, 220, 250), s), outline=o, width=lw(sc, 9))
+    _face(d, cx - 40 * sc, cy - 60 * sc, sc, mood, s, w=30, r=20, dx=40)
+    if not s:  # one eye covered by a patch, label
+        d.ellipse((cx - 112 * sc, cy - 90 * sc, cx - 52 * sc, cy - 30 * sc), fill=INK + (255,))
+        d.text((cx, cy + 360 * sc), "BUY ONLY", font=font(HEAD, max(8, int(50 * sc))), fill=(90, 220, 120, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def snail(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 38 'দ্বিধার শামুক' (analysis paralysis: waiting so long you enter late at the worst price)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cx += 6 * sc * math.sin(t * 1.5)
+    d.polygon(P(cx, cy, sc, [(-300, 230), (-250, 120), (260, 120), (330, 230)]), fill=col((150, 200, 120), s), outline=o, width=lw(sc, 10))
+    d.ellipse((cx - 240 * sc, cy - 220 * sc, cx + 160 * sc, cy + 180 * sc), fill=col((200, 140, 80), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for r in (150, 100, 50):
+            d.arc((cx - 40 * sc - r * sc, cy - 20 * sc - r * sc, cx - 40 * sc + r * sc, cy - 20 * sc + r * sc), 0, 300, fill=(140, 90, 50, 255), width=lw(sc, 7))
+    d.ellipse((cx + 160 * sc, cy - 60 * sc, cx + 330 * sc, cy + 150 * sc), fill=col((150, 200, 120), s), outline=o, width=lw(sc, 9))
+    for sgn in (-1, 1):
+        d.line(P(cx, cy, sc, [(240 + sgn * 30, -40), (240 + sgn * 70, -170)]), fill=o, width=lw(sc, 8))
+    _face(d, cx + 245 * sc, cy + 30 * sc, sc, mood, s, w=26, r=16, dx=34)
+    if not s:
+        d.text((cx - 40 * sc, cy + 320 * sc), "WAIT...", font=font(HEAD, max(8, int(54 * sc))), fill=(255, 230, 60, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def wheel(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 39 'ভাগ্যের চাকা' (gambler's fallacy: 'five red candles, so the next must be green')."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    d.polygon(P(cx, cy, sc, [(-60, 200), (60, 200), (120, 330), (-120, 330)]), fill=col((140, 100, 70), s), outline=o, width=lw(sc, 9))
+    R_ = 260; sp = t * 2.0
+    d.ellipse((cx - R_ * sc, cy - (R_ + 40) * sc, cx + R_ * sc, cy + (R_ - 40) * sc), fill=col((240, 240, 240), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for k in range(8):
+            a0 = math.degrees(sp) + k * 45
+            c = (230, 70, 70, 255) if k % 2 == 0 else (60, 170, 90, 255)
+            d.pieslice((cx - (R_ - 14) * sc, cy - (R_ + 26) * sc, cx + (R_ - 14) * sc, cy + (R_ - 54) * sc), a0, a0 + 45, fill=c)
+        d.ellipse((cx - 120 * sc, cy - 160 * sc, cx + 120 * sc, cy + 80 * sc), fill=(250, 245, 230, 255), outline=o, width=lw(sc, 7))
+        d.polygon(P(cx, cy, sc, [(-30, -330), (30, -330), (0, -270)]), fill=(255, 230, 60, 255), outline=o, width=lw(sc, 5))
+    _face(d, cx, cy - 50 * sc, sc, mood, s, w=30, r=18, dx=40)
+    if not s:
+        d.text((cx, cy + 390 * sc), "NOW GREEN?", font=font(HEAD, max(8, int(46 * sc))), fill=(255, 255, 255, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def whip(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 40 'Target চাবুক' (forcing a fixed daily profit target)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 4)
+    _limbs(d, cx, cy, sc, t, o, 110, -60, 220, s)
+    d.rounded_rectangle((cx - 110 * sc, cy - 320 * sc, cx + 110 * sc, cy + 220 * sc), radius=int(50 * sc), fill=col((130, 80, 50), s), outline=o, width=lw(sc, 10))
+    if not s:
+        a = math.sin(t * 6)
+        pts = [(cx + 110 * sc, cy - 260 * sc)]
+        for k in range(1, 7):
+            pts.append((cx + (110 + 32 * k) * sc, cy + (-260 - 50 * math.sin(k * 0.7 + t * 6) * (k / 6) - 18 * k * a) * sc))
+        d.line(pts, fill=o, width=lw(sc, 12)); d.line(pts, fill=(90, 60, 40, 255), width=lw(sc, 6))
+        for y in (-200, -100, 0, 100):
+            d.line((cx - 110 * sc, cy + y * sc, cx + 110 * sc, cy + (y + 40) * sc), fill=(100, 60, 35, 255), width=lw(sc, 6))
+    _face(d, cx, cy - 170 * sc, sc, mood, s, w=34, r=20, dx=44)
+    if not s:
+        d.text((cx, cy + 330 * sc), "$100/DAY", font=font(HEAD, max(8, int(52 * sc))), fill=(255, 230, 60, 255), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+VIL.update({"banana": banana, "butterfly": butterfly, "paperboat": paperboat, "bell": bell, "star": star, "crown": crown,
+            "telescope": telescope, "snail": snail, "wheel": wheel, "whip": whip})

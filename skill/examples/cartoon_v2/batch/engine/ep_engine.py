@@ -27,7 +27,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "hunter": 0.8, "masnake": 0.85, "cage": 0.8, "rock": 0.8, "moon": 0.85, "thief": 0.8, "wizard": 0.8, "jungle": 0.8,
        "twins": 0.85, "shield": 0.8,
        "leech": 0.8, "clock": 0.8, "fire": 0.8, "rocket": 0.75, "shovel": 0.75, "eraser": 0.8, "magnifier": 0.8,
-       "scissors": 0.75, "seesaw": 0.8, "mic": 0.75}
+       "scissors": 0.75, "seesaw": 0.8, "mic": 0.75,
+       "banana": 0.8, "butterfly": 0.75, "paperboat": 0.8, "bell": 0.8, "star": 0.8, "crown": 0.8, "telescope": 0.75,
+       "snail": 0.75, "wheel": 0.75, "whip": 0.8}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -47,7 +49,11 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "leech": "pixelate mosaic", "clock": "whip pan (directional motion blur)", "fire": "bloom glow",
           "rocket": "light leak", "shovel": "tunnel vision (narrowing vignette)", "eraser": "duotone grade",
           "magnifier": "tilt-shift (miniature blur)", "scissors": "slice slide (split transition)",
-          "seesaw": "dutch angle (tilted camera)", "mic": "TV static noise"}
+          "seesaw": "dutch angle (tilted camera)", "mic": "TV static noise",
+          "banana": "spin blur (rotational motion blur)", "butterfly": "bokeh circles", "paperboat": "sketch outline (ink edges)",
+          "bell": "invert flash (negative)", "star": "lens flare", "crown": "color pop (selective color)",
+          "telescope": "halftone dots (comic print)", "snail": "dolly zoom-out reveal", "wheel": "card flip (3D turn)",
+          "whip": "posterize (color banding)"}
 
 
 def fr(x):
@@ -375,9 +381,9 @@ def crosshair(out, k, t, cx=300, cy=1450):
 
 
 def letterbox(out, k):
-    a = out.copy(); h = int(330 * k)
+    a = out.copy(); h = int(105 * k); hb = int(150 * k)  # thin enough to keep headlines + balance card readable
     if h > 0:
-        a[:h] = 0; a[H - h:] = 0
+        a[:h] = 0; a[H - hb:] = 0
     return a
 
 
@@ -394,7 +400,7 @@ def iris(out, k, cx=540, cy=1100):
 
 
 def mirror(out, k):
-    a = out.copy(); a[:, W // 2:] = out[:, :W // 2][:, ::-1]
+    a = out.copy(); a[420:1640, W // 2:] = out[420:1640, :W // 2][:, ::-1]  # headline, badge, balance stay readable
     return (out * (1 - k) + a * k).astype(np.uint8)
 
 
@@ -409,8 +415,10 @@ def blocks(out, k, t):
 
 
 def double_exp(out, k):
-    b = np.roll(out, 90, axis=1)
-    return (out * (1 - 0.4 * k) + b * 0.4 * k).astype(np.uint8)
+    a = out.copy(); r = slice(1000, 1640)  # only the character zone doubles, text stays clean
+    b = np.roll(out[r], 90, axis=1)
+    a[r] = (out[r] * (1 - 0.4 * k) + b * 0.4 * k).astype(np.uint8)
+    return a
 
 
 def pixelate(out, k):
@@ -493,6 +501,101 @@ def static(out, k, t):
     f = out.astype(np.float32) * (1 - 0.6 * k) + nz.astype(np.float32) * 0.6 * k
     f[::6] *= 0.75
     return np.clip(f, 0, 255).astype(np.uint8)
+
+
+def _keep(a, out, top=420, bot=1640):
+    a[:top] = out[:top]; a[bot:] = out[bot:]
+    return a
+
+
+def spin_blur(out, k):
+    im = Image.fromarray(out); acc = out.astype(np.float32)
+    for a in (-4 * k, -2 * k, 2 * k, 4 * k):
+        acc += np.asarray(im.rotate(a, resample=Image.BILINEAR), dtype=np.float32)
+    return _keep(np.clip(acc / 5, 0, 255).astype(np.uint8), out, 420, 1640)
+
+
+def bokeh(out, k, t):
+    sm = Image.new("RGB", (W // 4, H // 4)); d = ImageDraw.Draw(sm); rng = np.random.default_rng(7)
+    for i in range(18):
+        x = (rng.uniform(0, W // 4) + 6 * t * (1 + i % 3)) % (W // 4); y = rng.uniform(60, H // 4 - 60) - 4 * math.sin(t + i)
+        r = rng.uniform(8, 26); c = [(255, 150, 220), (190, 150, 255), (255, 230, 140)][i % 3]
+        d.ellipse((x - r, y - r, x + r, y + r), fill=c)
+    g = np.asarray(sm.filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BILINEAR), dtype=np.float32)
+    f = out.astype(np.float32) + g * 0.65 * k
+    return _keep(np.clip(f, 0, 255).astype(np.uint8), out)
+
+
+def sketch(out, k):
+    g = out.astype(np.float32).mean(2)
+    e = np.abs(np.diff(g, axis=1, prepend=g[:, :1])) + np.abs(np.diff(g, axis=0, prepend=g[:1]))
+    ink = np.clip(e * 3, 0, 255)[..., None]
+    paper = np.array([238, 232, 215], np.float32)
+    sk = paper - ink * (paper / 255)
+    f = out.astype(np.float32) * (1 - k) + sk * k
+    return _keep(np.clip(f, 0, 255).astype(np.uint8), out)
+
+
+def invert(out, k):
+    a = (out * (1 - k) + (255 - out.astype(np.float32)) * k).astype(np.uint8)
+    a[:270] = out[:270]
+    return a
+
+
+def lens_flare(out, k, t):
+    x0, y0 = 0.82 + 0.03 * math.sin(t * 1.3), 0.30
+    f = out.astype(np.float32)
+    core = np.exp(-(((_XX - x0) / 0.11) ** 2 + ((_YY - y0) / 0.062) ** 2))
+    streak = np.exp(-((_YY - y0) / 0.007) ** 2) * np.exp(-((_XX - x0) / 0.7) ** 2)
+    m = (core * 1.0 + streak * 0.8)[..., None] * np.array([255, 235, 190], np.float32)
+    for q, r, c in ((0.35, 0.03, (120, 200, 255)), (0.6, 0.05, (255, 170, 120)), (0.85, 0.02, (200, 255, 170))):
+        gx, gy = x0 + (0.5 - x0) * 2 * q, y0 + (0.5 - y0) * 2 * q
+        ring = np.exp(-(((_XX - gx) / r) ** 2 + ((_YY - gy) / (r * W / H)) ** 2))[..., None]
+        m += ring * np.array(c, np.float32) * 0.6
+    return np.clip(f + m * k, 0, 255).astype(np.uint8)
+
+
+def color_pop(out, k):
+    f = out.astype(np.float32); r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    keep = np.clip(((r - b) - 70) / 50, 0, 1)[..., None]  # red / orange / yellow stay in colour
+    gray = (0.3 * r + 0.59 * g + 0.11 * b)[..., None].repeat(3, 2)
+    a = f * keep + gray * (1 - keep)
+    return _keep(np.clip(f * (1 - k) + a * k, 0, 255).astype(np.uint8), out)
+
+
+def halftone(out, k, c=14):
+    h2, w2 = H // c, W // c
+    sm = out[:h2 * c, :w2 * c].reshape(h2, c, w2, c, 3).mean((1, 3))
+    lum = sm.mean(2) / 255.0
+    yy, xx = np.mgrid[0:c, 0:c]; dist = np.sqrt((yy - c / 2 + 0.5) ** 2 + (xx - c / 2 + 0.5) ** 2) / (c / 2)
+    rad = np.sqrt(1 - lum)[:, None, :, None] * 1.1
+    dot = (dist[None, :, None, :] < rad).astype(np.float32)
+    colr = sm[:, None, :, None, :] * 0.9
+    paper = np.array([245, 240, 225], np.float32)
+    ht = (dot[..., None] * colr + (1 - dot[..., None]) * paper).reshape(h2 * c, w2 * c, 3)
+    a = out.astype(np.float32).copy(); a[:h2 * c, :w2 * c] = a[:h2 * c, :w2 * c] * (1 - k) + ht * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def dolly_out(out, k):
+    z = 1 - 0.14 * k; w2, h2 = int(W * z), int(H * z)
+    im = Image.fromarray(out).resize((w2, h2), Image.BILINEAR)
+    a = np.full_like(out, 18); x0, y0 = (W - w2) // 2, (H - h2) // 2
+    a[y0:y0 + h2, x0:x0 + w2] = np.asarray(im)
+    return a
+
+
+def card_flip(out, k):
+    sx = max(0.04, abs(math.cos(math.pi * k)))
+    w2 = int(W * sx); im = Image.fromarray(out).resize((w2, H), Image.BILINEAR)
+    a = np.full_like(out, 18); x0 = (W - w2) // 2; a[:, x0:x0 + w2] = np.asarray(im)
+    a[:270] = out[:270]
+    return a
+
+
+def posterize(out, k, lv=3):
+    q = np.round(out.astype(np.float32) / 255 * (lv - 1)) / (lv - 1) * 255
+    return _keep(np.clip(out * (1 - k) + q * k, 0, 255).astype(np.uint8), out)
 
 
 class V5(M.V4):
@@ -731,6 +834,30 @@ class V5(M.V4):
         if n == "seesaw" and B["rev"] <= t < B["flip"]:
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
             top = out[:270].copy(); out = dutch(out, k * (1 + 0.15 * math.sin(t * 2))); out = out.copy(); out[:270] = top
+        if n in ("banana", "bell", "wheel", "paperboat"):
+            ln = {"banana": 0.4, "bell": 0.16, "wheel": 0.45, "paperboat": 0.6}[n]
+            fn = {"banana": lambda o, q: spin_blur(o, q), "bell": lambda o, q: invert(o, q),
+                  "wheel": lambda o, q: card_flip(o, 1 - q), "paperboat": lambda o, q: sketch(o, q)}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = (t - bt) / ln
+                    out = fn(out, (1 - q) if n != "wheel" else q) if n != "paperboat" else fn(out, math.sin(math.pi * q))
+        if n == "butterfly" and B["rev"] <= t < B["flip"]:
+            out = bokeh(out, min(1, (t - B["rev"]) / 0.6), t)
+        if n == "star" and B["rev"] <= t < B["flip"]:
+            out = lens_flare(out, min(1, (t - B["rev"]) / 0.6) * (0.85 + 0.15 * math.sin(t * 5)), t)
+        if n == "crown" and B["rev"] <= t < B["flip"]:
+            out = color_pop(out, 0.9 * min(1, (t - B["rev"]) / 0.6))
+        if n == "telescope":
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < 0.5:
+                    out = halftone(out, math.sin(math.pi * (t - bt) / 0.5))
+        if n == "snail":
+            for bt in (B["loss1"], B["loss2"]):
+                if 0 <= t - bt < 0.7:
+                    out = dolly_out(out, math.sin(math.pi * (t - bt) / 0.7))
+        if n == "whip" and B["rev"] <= t < B["flip"]:
+            out = posterize(out, 0.85 * min(1, (t - B["rev"]) / 0.6))
         if n == "mic":
             for bt in (B["rev"], B["offer"], B["esc"]):
                 if 0 <= t - bt < 0.3:
