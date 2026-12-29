@@ -29,7 +29,9 @@ VSC = {"fox": 1.0, "monkey": 0.95, "croc": 0.8, "shark": 0.72, "storm": 0.85, "s
        "leech": 0.8, "clock": 0.8, "fire": 0.8, "rocket": 0.75, "shovel": 0.75, "eraser": 0.8, "magnifier": 0.8,
        "scissors": 0.75, "seesaw": 0.8, "mic": 0.75,
        "banana": 0.8, "butterfly": 0.75, "paperboat": 0.8, "bell": 0.8, "star": 0.8, "crown": 0.8, "telescope": 0.75,
-       "snail": 0.75, "wheel": 0.75, "whip": 0.8}
+       "snail": 0.75, "wheel": 0.75, "whip": 0.8,
+       "teeth": 0.8, "anchor": 0.8, "bee": 0.75, "sieve": 0.8, "copier": 0.8, "ant": 0.75, "pillow": 0.8,
+       "scale": 0.8, "wax": 0.75, "sponge": 0.8}
 FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash and stretch", "croc": "water ripples",
           "shark": "sparkle glints", "storm": "rain particles + lightning flash", "spider": "line draw-on (web)",
           "elephant": "dust puffs + ground shake", "wolf": "spotlight cone", "octopus": "secondary motion + rising bubbles",
@@ -53,7 +55,11 @@ FXWORD = {"fox": "chromatic aberration (RGB split glitch)", "monkey": "squash an
           "banana": "spin blur (rotational motion blur)", "butterfly": "bokeh circles", "paperboat": "sketch outline (ink edges)",
           "bell": "invert flash (negative)", "star": "lens flare", "crown": "color pop (selective color)",
           "telescope": "halftone dots (comic print)", "snail": "dolly zoom-out reveal", "wheel": "card flip (3D turn)",
-          "whip": "posterize (color banding)"}
+          "whip": "posterize (color banding)",
+          "teeth": "fish-eye lens (barrel distortion)", "anchor": "underwater depth fog", "bee": "split-screen grid",
+          "sieve": "pixel dissolve (particles scatter)", "copier": "photocopy threshold (xerox look)",
+          "ant": "picture-in-picture inset", "pillow": "night vision (green)", "scale": "jello wobble (rolling shutter)",
+          "wax": "light flicker (candle)", "sponge": "melt drip distortion"}
 
 
 def fr(x):
@@ -503,9 +509,20 @@ def static(out, k, t):
     return np.clip(f, 0, 255).astype(np.uint8)
 
 
-def _keep(a, out, top=420, bot=1640):
-    a[:top] = out[:top]; a[bot:] = out[bot:]
-    return a
+_KEEPM = {}
+
+
+def _keep(a, out, top=420, bot=H):
+    """put the original back above `top` (and below `bot`), with an 80-row soft edge so no seam shows"""
+    key = (top, bot)
+    if key not in _KEEPM:
+        y = np.arange(H, dtype=np.float32)
+        m = np.clip((y - (top - 40)) / 80.0, 0, 1)
+        if bot < H:
+            m = np.minimum(m, np.clip(((bot + 40) - y) / 80.0, 0, 1))
+        _KEEPM[key] = m[:, None, None]
+    m = _KEEPM[key]
+    return (a.astype(np.float32) * m + out.astype(np.float32) * (1 - m)).astype(np.uint8)
 
 
 def spin_blur(out, k):
@@ -596,6 +613,105 @@ def card_flip(out, k):
 def posterize(out, k, lv=3):
     q = np.round(out.astype(np.float32) / 255 * (lv - 1)) / (lv - 1) * 255
     return _keep(np.clip(out * (1 - k) + q * k, 0, 255).astype(np.uint8), out)
+
+
+def fisheye(out, k):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    nx = (xx - W / 2) / (W / 2); ny = (yy - H / 2) / (W / 2)
+    r2 = nx * nx + ny * ny; f = 1 + 0.35 * k * r2
+    sx = np.clip((nx / f) * (W / 2) + W / 2, 0, W - 1).astype(np.int32); sy = np.clip((ny / f) * (W / 2) + H / 2, 0, H - 1).astype(np.int32)
+    return _keep(out[sy, sx], out)
+
+
+def underwater(out, k, t):
+    f = out.astype(np.float32)
+    deep = np.array([20, 70, 120], np.float32)
+    g = (0.25 + 0.45 * _YY)[..., None] * k
+    sh = (8 * k * np.sin(np.arange(H) / 40.0 + t * 3)).astype(np.int32)
+    w = f.copy()
+    for y0 in range(420, 1640, 8):
+        w[y0:y0 + 8] = np.roll(f[y0:y0 + 8], int(sh[y0]), axis=1)
+    a = w * (1 - g) + deep * g
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def split_grid(out, k):
+    half = np.asarray(Image.fromarray(out[420:1640]).resize((W // 2, 610), Image.BILINEAR))
+    grid = np.concatenate([np.concatenate([half, half], 1)] * 2, 0)
+    a = out.copy(); band = out[420:1640].astype(np.float32)
+    a[420:1640] = np.clip(band * (1 - k) + grid[:1220].astype(np.float32) * k, 0, 255).astype(np.uint8)
+    a[420:1640, W // 2 - 3:W // 2 + 3] = 20; a[420 + 607:420 + 613] = 20
+    return a
+
+
+def dissolve(out, k, t):
+    rng = np.random.default_rng(11); c = 12
+    h2, w2 = 1220 // c, W // c
+    off = rng.normal(0, 1, (h2, w2, 2)) * 90 * k + np.array([-140 * k, 0])
+    a = out.copy(); a[420:1640] = (out[420:1640] * (1 - 0.6 * k)).astype(np.uint8)
+    keep = rng.random((h2, w2)) > 0.6 * k
+    for i in range(h2):
+        for j in range(w2):
+            y = 420 + i * c + int(off[i, j, 0]); x = j * c + int(off[i, j, 1])
+            if keep[i, j] and 420 <= y < 1640 - c and 0 <= x < W - c:
+                a[y:y + c, x:x + c] = out[420 + i * c:420 + i * c + c, j * c:j * c + c]
+    return a
+
+
+def xerox(out, k):
+    g = out.astype(np.float32).mean(2)
+    th = (g > 110).astype(np.float32) * 235 + 15
+    rng = np.random.default_rng(5); nz = rng.normal(0, 18, (H, W))
+    x = np.clip(th + nz, 0, 255)[..., None].repeat(3, 2)
+    return _keep(np.clip(out * (1 - k) + x * k, 0, 255).astype(np.uint8), out)
+
+
+def pip_inset(out, k):
+    if k <= 0.01:
+        return out
+    w2, h2 = int(W * 0.34), int(H * 0.34)
+    sm = np.asarray(Image.fromarray(out).resize((w2, h2), Image.BILINEAR)).astype(np.float32)
+    a = out.copy(); x0, y0 = W - w2 - 40, 470
+    sub = a[y0 - 8:y0 + h2 + 8, x0 - 8:x0 + w2 + 8].astype(np.float32)
+    sub[:] = sub * (1 - k) + np.array([255, 230, 60], np.float32) * k
+    sub[8:-8, 8:-8] = sub[8:-8, 8:-8] * 0 + (sm * k + a[y0:y0 + h2, x0:x0 + w2] * (1 - k))
+    a[y0 - 8:y0 + h2 + 8, x0 - 8:x0 + w2 + 8] = np.clip(sub, 0, 255).astype(np.uint8)
+    return a
+
+
+def night_vision(out, k, t):
+    g = out.astype(np.float32).mean(2) * 1.25
+    rng = np.random.default_rng(int(t * 30) % 999); nz = rng.normal(0, 10, (H, W))
+    nv = np.clip(g + nz, 0, 255)
+    nvc = np.stack([nv * 0.25, nv, nv * 0.3], 2)
+    nvc *= (1 - 0.45 * (((_XX - 0.5) ** 2 + ((_YY - 0.5) * 1.2) ** 2) * 2.2))[..., None]
+    nvc[::4] *= 0.85
+    a = out.astype(np.float32) * (1 - k) + nvc * k
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def jello(out, k, t):
+    a = out.copy()
+    for y0 in range(420, 1640, 6):
+        sh = int(48 * k * math.sin(y0 / 55.0 + t * 25))
+        a[y0:y0 + 6] = np.roll(out[y0:y0 + 6], sh, axis=1)
+    return a
+
+
+def flicker(out, k, t):
+    f = 1 + k * (0.16 * math.sin(t * 13) + 0.09 * math.sin(t * 31) - 0.08)
+    warm = np.array([1.06, 1.0, 0.86], np.float32)
+    a = out.astype(np.float32) * (f * (1 - 0.4 * k + 0.4 * k * warm))
+    return _keep(np.clip(a, 0, 255).astype(np.uint8), out)
+
+
+def melt(out, k):
+    rng = np.random.default_rng(3)
+    drop = (np.abs(rng.normal(0, 1, W // 10)).repeat(10)[:W] * 75 * k + 20 * k).astype(np.int32)
+    yy = np.arange(420, 1640)[:, None] - drop[None, :]
+    yy = np.clip(yy, 420, 1639)
+    a = out.copy(); a[420:1640] = out[yy, np.arange(W)[None, :]]
+    return a
 
 
 class V5(M.V4):
@@ -833,7 +949,7 @@ class V5(M.V4):
                     out = slice_slide(out, math.sin(q * math.pi))
         if n == "seesaw" and B["rev"] <= t < B["flip"]:
             k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
-            top = out[:270].copy(); out = dutch(out, k * (1 + 0.15 * math.sin(t * 2))); out = out.copy(); out[:270] = top
+            top = out[:420].copy(); out = dutch(out, k * (1 + 0.15 * math.sin(t * 2))); out = out.copy(); out[:420] = top
         if n in ("banana", "bell", "wheel", "paperboat"):
             ln = {"banana": 0.4, "bell": 0.16, "wheel": 0.45, "paperboat": 0.6}[n]
             fn = {"banana": lambda o, q: spin_blur(o, q), "bell": lambda o, q: invert(o, q),
@@ -858,6 +974,18 @@ class V5(M.V4):
                     out = dolly_out(out, math.sin(math.pi * (t - bt) / 0.7))
         if n == "whip" and B["rev"] <= t < B["flip"]:
             out = posterize(out, 0.85 * min(1, (t - B["rev"]) / 0.6))
+        if n in ("teeth", "bee", "sieve", "copier", "scale", "sponge", "ant"):
+            ln = {"teeth": 0.5, "bee": 0.6, "sieve": 0.6, "copier": 0.35, "scale": 0.5, "sponge": 0.6, "ant": 0.9}[n]
+            for bt in (B["rev"], B["offer"], B["esc"]):
+                if 0 <= t - bt < ln:
+                    q = math.sin(math.pi * (t - bt) / ln)
+                    out = {"teeth": lambda: fisheye(out, q), "bee": lambda: split_grid(out, q), "sieve": lambda: dissolve(out, q, t),
+                           "copier": lambda: xerox(out, q), "scale": lambda: jello(out, q, t), "sponge": lambda: melt(out, q),
+                           "ant": lambda: pip_inset(out, min(1, 2.5 * q))}[n]()
+        if n in ("anchor", "pillow", "wax") and B["rev"] <= t < B["flip"]:
+            k = min(1, (t - B["rev"]) / 0.6) * (1 if t < B["flip"] - 0.4 else (B["flip"] - t) / 0.4)
+            out = {"anchor": lambda: underwater(out, 0.9 * k, t),
+                   "pillow": lambda: night_vision(out, 0.85 * k, t), "wax": lambda: flicker(out, k, t)}[n]()
         if n == "mic":
             for bt in (B["rev"], B["offer"], B["esc"]):
                 if 0 <= t - bt < 0.3:

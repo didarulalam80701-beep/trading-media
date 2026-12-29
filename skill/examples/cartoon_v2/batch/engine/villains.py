@@ -1437,3 +1437,200 @@ def whip(lay, cx, cy, sc, t, mood="evil", sil=0.0):
 
 VIL.update({"banana": banana, "butterfly": butterfly, "paperboat": paperboat, "bell": bell, "star": star, "crown": crown,
             "telescope": telescope, "snail": snail, "wheel": wheel, "whip": whip})
+
+
+# ---------------- CASE 41-50
+def _lab(d, cx, y, sc, txt, o, c=(255, 230, 60), size=52):
+    d.text((cx, y), txt, font=font(HEAD, max(8, int(size * sc))), fill=c + (255,), anchor="mm", stroke_width=lw(sc, 5), stroke_fill=o)
+
+
+def teeth(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 41 'Spread দাঁত' (wide spread at night / thin market eats the trade)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 4); g = 40 + 30 * (0.5 + 0.5 * math.sin(t * 5))
+    _limbs(d, cx, cy, sc, t, o, 170, -40, 230, s)
+    d.rounded_rectangle((cx - 190 * sc, cy - 300 * sc, cx + 190 * sc, cy - g * sc), int(60 * sc), fill=col((235, 235, 240), s), outline=o, width=lw(sc, 10))
+    d.rounded_rectangle((cx - 190 * sc, cy + g * sc, cx + 190 * sc, cy + 220 * sc), int(60 * sc), fill=col((235, 235, 240), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for k in range(5):
+            x = -150 + 75 * k
+            d.polygon(P(cx, cy, sc, [(x, -g), (x + 60, -g), (x + 30, -g + 55)]), fill=WHITE, outline=o, width=lw(sc, 5))
+            d.polygon(P(cx, cy, sc, [(x, g), (x + 60, g), (x + 30, g - 55)]), fill=WHITE, outline=o, width=lw(sc, 5))
+    _face(d, cx, cy - 190 * sc, sc, mood, s, w=34, r=20, dx=60)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "SPREAD 30", o)
+
+
+def anchor(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 42 'ডুবন্ত নোঙর' (averaging down: adding to a losing trade)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,); m = col((110, 120, 140), s)
+    cy += 10 * sc * math.sin(t * 2.5)
+    d.ellipse((cx - 60 * sc, cy - 330 * sc, cx + 60 * sc, cy - 210 * sc), outline=o, width=lw(sc, 22))
+    d.ellipse((cx - 60 * sc, cy - 330 * sc, cx + 60 * sc, cy - 210 * sc), outline=m, width=lw(sc, 10))
+    d.rounded_rectangle((cx - 45 * sc, cy - 220 * sc, cx + 45 * sc, cy + 200 * sc), int(20 * sc), fill=m, outline=o, width=lw(sc, 9))
+    d.rounded_rectangle((cx - 170 * sc, cy - 140 * sc, cx + 170 * sc, cy - 80 * sc), int(20 * sc), fill=m, outline=o, width=lw(sc, 9))
+    d.arc((cx - 230 * sc, cy - 40 * sc, cx + 230 * sc, cy + 260 * sc), 20, 160, fill=o, width=lw(sc, 40))
+    d.arc((cx - 230 * sc, cy - 40 * sc, cx + 230 * sc, cy + 260 * sc), 22, 158, fill=m, width=lw(sc, 24))
+    for sx in (-1, 1):
+        d.polygon(P(cx, cy, sc, [(sx * 215, 150), (sx * 270, 90), (sx * 180, 100)]), fill=m, outline=o, width=lw(sc, 7))
+    _face(d, cx, cy + 20 * sc, sc, mood, s, w=26, r=16, dx=36)
+    if not s:
+        for k in range(3):  # bubbles
+            a = (t * 0.7 + k / 3) % 1
+            r = (12 + 8 * k) * sc; bx = cx + (120 + 40 * k) * sc; by = cy - (100 + 380 * a) * sc
+            d.ellipse((bx - r, by - r, bx + r, by + r), outline=(190, 230, 255, int(255 * (1 - a))), width=lw(sc, 5))
+        _lab(d, cx, cy + 340 * sc, sc, "ADD MORE", o)
+
+
+def bee(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 43 'ব্যস্ত মৌমাছি' (overtrading: too many trades)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cx += 25 * sc * math.sin(t * 3); cy += 20 * sc * math.sin(t * 5)
+    if not s:
+        f = 0.5 + 0.5 * math.sin(t * 40)
+        for sx in (-1, 1):
+            d.ellipse((cx + sx * (40 + 140) * sc - 110 * sc, cy - (300 + 60 * f) * sc, cx + sx * (40 + 140) * sc + 110 * sc, cy - 90 * sc), fill=(220, 240, 255, 170), outline=o, width=lw(sc, 6))
+    d.ellipse((cx - 200 * sc, cy - 170 * sc, cx + 200 * sc, cy + 200 * sc), fill=col((250, 200, 40), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for x in (-80, 40):
+            d.chord((cx - 200 * sc, cy - 170 * sc, cx + 200 * sc, cy + 200 * sc), 0, 360, outline=None)
+            d.rectangle((cx + x * sc, cy - 160 * sc, cx + (x + 50) * sc, cy + 190 * sc), fill=(40, 30, 30, 255))
+        d.ellipse((cx - 200 * sc, cy - 170 * sc, cx + 200 * sc, cy + 200 * sc), outline=o, width=lw(sc, 10))
+        d.polygon(P(cx, cy, sc, [(195, 0), (260, 15), (195, 40)]), fill=o)
+        for sx in (-1, 1):
+            d.line(P(cx, cy, sc, [(sx * 60, -160), (sx * 100, -250)]), fill=o, width=lw(sc, 7))
+    _face(d, cx - 100 * sc, cy, sc, mood, s, w=26, r=16, dx=34)
+    if not s:
+        _lab(d, cx, cy + 320 * sc, sc, "50 TRADES", o)
+
+
+def sieve(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 44 'ফুটো ঝাঁঝরি' (no trading journal: mistakes leak away and repeat)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 8 * sc * math.sin(t * 3)
+    d.line(P(cx, cy, sc, [(180, -60), (360, -160)]), fill=o, width=lw(sc, 30)); d.line(P(cx, cy, sc, [(185, -63), (355, -157)]), fill=col((160, 110, 60), s), width=lw(sc, 16))
+    d.chord((cx - 230 * sc, cy - 260 * sc, cx + 230 * sc, cy + 200 * sc), 0, 180, fill=col((180, 185, 195), s), outline=o, width=lw(sc, 10))
+    d.line((cx - 230 * sc, cy - 30 * sc, cx + 230 * sc, cy - 30 * sc), fill=o, width=lw(sc, 10))
+    if not s:
+        for r in range(2):
+            for c in range(-3, 4):
+                hx = cx + (c * 50 + (r % 2) * 25) * sc; hy = cy + (115 + r * 40) * sc
+                if abs(hx - cx) < (170 - r * 50) * sc:
+                    d.ellipse((hx - 9 * sc, hy - 9 * sc, hx + 9 * sc, hy + 9 * sc), fill=(40, 40, 50, 255))
+        for k in range(4):  # notes falling through
+            a = (t * 0.8 + k / 4) % 1
+            nx = cx + (-120 + 80 * k) * sc; ny = cy + (200 + 110 * a) * sc
+            d.rectangle((nx - 22 * sc, ny - 16 * sc, nx + 22 * sc, ny + 16 * sc), fill=(255, 255, 255, int(255 * (1 - a))), outline=(40, 40, 50, int(255 * (1 - a))), width=lw(sc, 3))
+    _face(d, cx, cy + 35 * sc, sc, mood, s, w=30, r=18, dx=50)
+    if not s:
+        _lab(d, cx, cy + 370 * sc, sc, "NO NOTES", o)
+
+
+def copier(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 45 'নকল মেশিন' (blindly copying other people's trades)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 6 * sc * math.sin(t * 4)
+    _limbs(d, cx, cy, sc, t, o, 200, 0, 230, s)
+    d.rounded_rectangle((cx - 210 * sc, cy - 250 * sc, cx + 210 * sc, cy + 210 * sc), int(30 * sc), fill=col((210, 215, 225), s), outline=o, width=lw(sc, 10))
+    d.rectangle((cx - 170 * sc, cy - 290 * sc, cx + 170 * sc, cy - 250 * sc), fill=col((90, 95, 110), s), outline=o, width=lw(sc, 8))
+    if not s:
+        for k in range(3):  # paper copies sliding out
+            a = (t * 0.9 + k / 3) % 1
+            px = cx + (220 + 160 * a) * sc; py = cy + (60 + 25 * k) * sc
+            d.rectangle((px - 60 * sc, py - 40 * sc, px + 60 * sc, py + 40 * sc), fill=(255, 255, 255, int(255 * (1 - a))), outline=(40, 40, 50, int(255 * (1 - a))), width=lw(sc, 3))
+        d.rounded_rectangle((cx - 90 * sc, cy + 120 * sc, cx + 90 * sc, cy + 170 * sc), int(10 * sc), fill=(60, 200, 110, 255), outline=o, width=lw(sc, 5))
+    _face(d, cx, cy - 80 * sc, sc, mood, s, w=34, r=20, dx=60)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "COPY!", o)
+
+
+def ant(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 46 'ছোট্ট পিঁপড়া' (only watching the 1-minute chart, ignoring the big picture)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,); b = col((190, 60, 40), s)
+    cy += 6 * sc * abs(math.sin(t * 6))
+    for k, x in enumerate((-150, 0, 150)):
+        lg = 30 * math.sin(t * 8 + k)
+        for sx in (-1, 1):
+            d.line(P(cx, cy, sc, [(x, 80), (x + sx * 70 + lg, 170), (x + sx * 90 + lg, 230)]), fill=o, width=lw(sc, 10))
+    d.ellipse((cx - 250 * sc, cy - 40 * sc, cx - 70 * sc, cy + 130 * sc), fill=b, outline=o, width=lw(sc, 9))
+    d.ellipse((cx - 90 * sc, cy - 10 * sc, cx + 60 * sc, cy + 110 * sc), fill=b, outline=o, width=lw(sc, 9))
+    d.ellipse((cx + 40 * sc, cy - 220 * sc, cx + 250 * sc, cy + 0 * sc), fill=b, outline=o, width=lw(sc, 9))
+    for sx in (-1, 1):
+        d.line(P(cx, cy, sc, [(145 + sx * 40, -210), (145 + sx * 90, -320)]), fill=o, width=lw(sc, 8))
+    _face(d, cx + 145 * sc, cy - 110 * sc, sc, mood, s, w=26, r=16, dx=36)
+    if not s:  # tiny magnifier on a tiny candle
+        d.rectangle((cx - 260 * sc, cy - 170 * sc, cx - 240 * sc, cy - 110 * sc), fill=(60, 200, 110, 255), outline=o, width=lw(sc, 3))
+        _lab(d, cx, cy + 320 * sc, sc, "1 MIN", o)
+
+
+def pillow(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 47 'ঘুমের বালিশ' (trading tired, late at night)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 10 * sc * math.sin(t * 1.5)
+    _limbs(d, cx, cy, sc, t, o, 230, 0, 220, s)
+    d.rounded_rectangle((cx - 250 * sc, cy - 200 * sc, cx + 250 * sc, cy + 170 * sc), int(120 * sc), fill=col((200, 210, 245), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                d.line(P(cx, cy, sc, [(sx * 235, sy * 170 - 15), (sx * 275, sy * 205 - 15)]), fill=o, width=lw(sc, 8))
+        for k in range(3):  # zzz
+            a = (t * 0.6 + k / 3) % 1
+            _lab(d, cx + (200 + 60 * k) * sc, cy - (260 + 160 * a) * sc, sc, "Z", o, (230, 235, 255), 40 + 14 * k)
+    _face(d, cx, cy - 30 * sc, sc, mood, s, w=38, r=22, dx=70)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "3 AM", o)
+
+
+def scale(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 48 'উল্টো দাঁড়িপাল্লা' (bad risk:reward, risking 5 to win 1)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,); m = col((200, 160, 60), s)
+    tilt = 0.32 + 0.04 * math.sin(t * 3)
+    d.line(P(cx, cy, sc, [(0, -260), (0, 220)]), fill=o, width=lw(sc, 30)); d.line(P(cx, cy, sc, [(0, -255), (0, 215)]), fill=m, width=lw(sc, 16))
+    d.polygon(P(cx, cy, sc, [(-120, 230), (120, 230), (0, 180)]), fill=m, outline=o, width=lw(sc, 8))
+    L = (-230 * math.cos(tilt), -260 + 230 * math.sin(tilt)); R = (230 * math.cos(tilt), -260 - 230 * math.sin(tilt))
+    d.line(P(cx, cy, sc, [L, R]), fill=o, width=lw(sc, 22)); d.line(P(cx, cy, sc, [L, R]), fill=m, width=lw(sc, 10))
+    for (px, py), lab, c in ((L, "RISK 5", (230, 70, 70)), (R, "WIN 1", (60, 200, 110))):
+        d.line(P(cx, cy, sc, [(px, py), (px, py + 110)]), fill=o, width=lw(sc, 6))
+        d.chord((cx + (px - 95) * sc, cy + (py + 60) * sc, cx + (px + 95) * sc, cy + (py + 170) * sc), 0, 180, fill=col(c, s), outline=o, width=lw(sc, 7))
+        if not s:
+            _lab(d, cx + px * sc, cy + (py + 190) * sc, sc, lab, o, c, 40)
+    _face(d, cx, cy - 60 * sc, sc, mood, s, w=30, r=18, dx=44)
+
+
+def wax(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 49 'আশার মোমবাতি' (holding a loser and just hoping it comes back)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    cy += 6 * sc * math.sin(t * 2)
+    _limbs(d, cx, cy, sc, t, o, 120, 0, 220, s)
+    d.rounded_rectangle((cx - 120 * sc, cy - 230 * sc, cx + 120 * sc, cy + 220 * sc), int(25 * sc), fill=col((245, 235, 215), s), outline=o, width=lw(sc, 10))
+    if not s:
+        d.polygon(P(cx, cy, sc, [(-120, -200), (-80, -200), (-90, -60), (-110, -90)]), fill=(250, 245, 230, 255), outline=o, width=lw(sc, 5))
+        fl = 1 + 0.15 * math.sin(t * 13) + 0.08 * math.sin(t * 29)
+        d.line(P(cx, cy, sc, [(0, -230), (0, -270)]), fill=o, width=lw(sc, 8))
+        d.ellipse((cx - 45 * sc, cy - (270 + 130 * fl) * sc, cx + 45 * sc, cy - 260 * sc), fill=(255, 170, 40, 255), outline=o, width=lw(sc, 6))
+        d.ellipse((cx - 22 * sc, cy - (270 + 80 * fl) * sc, cx + 22 * sc, cy - 270 * sc), fill=(255, 240, 150, 255))
+    _face(d, cx, cy - 80 * sc, sc, mood, s, w=30, r=18, dx=46)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "HOPE...", o)
+
+
+def sponge(lay, cx, cy, sc, t, mood="evil", sil=0.0):
+    """CASE 50 'শোষক স্পঞ্জ' (using all the margin, nothing left free)."""
+    d = ImageDraw.Draw(lay); s = sil >= 0.5; o = INK + (255,)
+    sq = 1 + 0.05 * math.sin(t * 5); cy += 6 * sc * math.sin(t * 5)
+    _limbs(d, cx, cy, sc, t, o, 200, 0, 220, s)
+    d.rounded_rectangle((cx - 210 * sq * sc, cy - 230 / sq * sc, cx + 210 * sq * sc, cy + 210 / sq * sc), int(40 * sc), fill=col((250, 220, 60), s), outline=o, width=lw(sc, 10))
+    if not s:
+        for (x, y, r) in ((-140, -150, 22), (120, -170, 18), (-150, 120, 20), (140, 110, 26), (0, 160, 14), (-40, -190, 12)):
+            d.ellipse((cx + (x - r) * sc, cy + (y - r) * sc, cx + (x + r) * sc, cy + (y + r) * sc), fill=(210, 170, 30, 255))
+        for k in range(3):  # dollars being soaked in
+            a = (t * 0.8 + k / 3) % 1
+            dx = cx + (-300 + 120 * a) * sc; dy = cy + (-120 + 100 * k) * sc
+            _lab(d, dx, dy, sc, "$", o, (60, 200, 110), 46)
+    _face(d, cx, cy - 30 * sc, sc, mood, s, w=34, r=20, dx=60)
+    if not s:
+        _lab(d, cx, cy + 330 * sc, sc, "100% MARGIN", o)
+
+
+VIL.update({"teeth": teeth, "anchor": anchor, "bee": bee, "sieve": sieve, "copier": copier, "ant": ant,
+            "pillow": pillow, "scale": scale, "wax": wax, "sponge": sponge})
