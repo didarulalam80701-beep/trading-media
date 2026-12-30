@@ -161,3 +161,11 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | CASE108 | 2027-03-07 11:00 +06 | 4f9bd79e-e902-4bf0-8bbe-837081deb54e | rev 649841e3-a1c33543-cf7cda3c | IG+TT scheduled | YT pub dd694b09-b1dc-4447-ace8-aaf45eba834e pending |
 | CASE109 | 2027-03-07 19:00 +06 | cd70ac00-f11c-497a-afbc-f1fa60a0db75 | rev 027f6cd5-8685c76d-ba28e0cb | IG+TT scheduled | YT pub 7ec59fe2-e2bd-4e7a-bfa5-a7dcc3e48414 pending |
 | CASE110 | 2027-03-08 11:00 +06 | 3c89bb04-d412-4f46-8a13-b682c25d36fb | rev 7ae811a4-abfe9f8b-cac5443e | IG+TT scheduled | YT pub e056839e-311d-429f-b817-35d4213587a8 pending |
+| CASE111 | 2027-03-08 19:00 +06 | 51d3fbda-dbc7-421a-a639-1dfe9390da3b | rev 72c4984f-d438b767-df995e84 | IG+TT scheduled | YT pub d2873cfd-397b-4c31-bd44-36e182e65d6c pending |
+| CASE112 | 2027-03-09 11:00 +06 | 909e4b64-3a1c-44dc-b603-a0b763c03f01 | rev 2a9a4936-48b09b28-ca0af332 | IG+TT scheduled | YT pub 89c8c4ee-a14f-45f7-a75f-1ff103d6aec5 pending |
+| CASE113 | 2027-03-09 19:00 +06 | 7d4159f9-f139-4600-baf5-dddc866db5b7 | rev 8fe3d033-d63b2b69-ec60fcf6 | IG+TT scheduled | YT pub b0b448c9-ce2f-4b86-8c63-9df263eb7725 pending |
+| CASE114 | 2027-03-10 11:00 +06 | 6436ca19-b4e2-495d-8722-417b0b71a0bd | rev 2a82d140-c54ab641-ca258461 | IG+TT scheduled | YT pub 00f5dec3-f32c-4f2a-b4e6-acd4cf6cad5f pending |
+| CASE115 | 2027-03-10 19:00 +06 | 8144eb77-ec50-4059-8a90-dfc36c1f4ce6 | rev 0ebee2ae-248d4586-bf30bec1 | IG+TT scheduled | YT pub 58c55708-f0c3-4ac8-8216-9974c7567d94 pending |
+| CASE116 | 2027-03-11 11:00 +06 | 0a014199-85f5-496b-bf4a-648797635723 | rev 47ddc6bd-6ae4124d-9c86be49 | IG+TT scheduled | YT pub c493646d-f1f9-4041-94fb-e09e972f5961 pending |
+| CASE117 | 2027-03-11 19:00 +06 | b6064a0b-5a35-422e-be71-7e522a5833b1 | rev 5b5f754b-7ee05fa2-d7fdf5a9 | IG+TT scheduled | YT pub 1acc70d9-68a8-46f3-91a5-69ec76525212 pending |
+| CASE118 | 2027-03-12 11:00 +06 | 35f4c67c-5cec-4ed4-9474-7e1c09a1c6e3 | rev 22b050a7-26267361-f47372ff | IG+TT scheduled | YT pub 98a58dd3-9764-4253-a5a5-fb3d8a4f122d pending |
