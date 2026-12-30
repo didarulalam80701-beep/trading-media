@@ -142,3 +142,12 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | CASE89 | 2027-02-25 19:00 +06 | d95baf0b-a72f-4bed-b30b-24917c7a6846 | rev 1911295d-ce05033c-ea77894a | IG+TT scheduled | YT pub 5db10e89-bb36-44d6-969f-0010622a6828 pending |
 | CASE90 | 2027-02-26 11:00 +06 | d3820d42-3e4c-4f41-a369-b1d6136abe28 | rev 0ea15cf8-51952811-da8ce047 | IG+TT scheduled (caption next fixed: নড়বড়ে টাওয়ার) | YT pub 3aea9daa-2390-4e43-a026-17a17b999005 pending |
 | CASE91 | 2027-02-26 19:00 +06 | 18826e46-1f60-4549-83fe-705a2dcb276f | rev 57ea8850-77d22709-7f707365 | IG+TT scheduled | YT pub 8b62acb1-b6cc-4e9b-9e11-9ac34950a689 pending |
+| CASE92 | 2027-02-27 11:00 +06 | 1e40d45c-34da-4a39-b831-963bf95a3289 | rev 5b58c198-bc7979fd-eb5886ba | IG+TT scheduled | YT pub 2a74e2a7-905e-4c60-8330-fc16e9df1cac pending |
+| CASE93 | 2027-02-27 19:00 +06 | c0e2860b-ecac-43c6-99fe-b7ff07cc241a | rev 4d846f2a-5242ce6b-75563832 | IG+TT scheduled | YT pub 40b27a13-3677-484f-80df-5c4093f477dc pending |
+| CASE94 | 2027-02-28 11:00 +06 | 3733d974-53f2-4ea5-ae85-c25a7afa3b01 | rev 84627a79-e8bdcb2f-fde040e7 | IG+TT scheduled | YT pub 44c65c89-9168-4ae1-a436-1b98fc66cd2e pending |
+| CASE95 | 2027-02-28 19:00 +06 | ebb3cf70-3369-4b1a-81c8-0767b95c8b93 | rev 19d2a70e-2e11d2de-dbb593fe | IG+TT scheduled | YT pub 4789a16f-20bb-415b-941e-c1c76b2703c0 pending |
+| CASE96 | 2027-03-01 11:00 +06 | 3e99ca06-44af-4613-b71e-911f5f824be9 | rev 7a200624-7d250e1c-edc4d893 | IG+TT scheduled | YT pub a1f4546a-bf25-43b7-8cab-1a2c194eab00 pending |
+| CASE97 | 2027-03-01 19:00 +06 | 548fe8aa-923a-430d-85e7-e5559537e86c | rev 06c2fd38-d7d73271-eb5a9fc7 | IG+TT scheduled | YT pub f6e048b0-64c9-45b2-88b3-f8511bf845d0 pending |
+| CASE98 | 2027-03-02 11:00 +06 | 2bfd032f-32fe-42eb-a118-ed0209ff0c5f | rev 560f42e9-563575d5-9638039d | IG+TT scheduled | YT pub 7a63ab7d-474e-4cc1-8ce9-6cd04dfb58ef pending |
+| CASE99 | 2027-03-02 19:00 +06 | 38bb2157-2b96-4b2a-9f9a-27e9d348b2c6 | rev 1f959da2-508193fd-d90ef137 | IG+TT scheduled | YT pub c002baf6-126b-4419-b6f0-b7cdabfc3a9c pending |
+| CASE100 | 2027-03-03 11:00 +06 | 6224ebe5-b448-4395-b142-d0737c2acb5f | rev 61bfb63d-65863ee5-ee6e1290 | IG+TT scheduled | YT pub b63fe6d9-95fa-4df8-a3d3-aa3533c7b4ad pending |
