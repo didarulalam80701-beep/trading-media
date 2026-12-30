@@ -130,3 +130,15 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 
 > 2026-12-29 23:36Z: Cartesia credit ran out (402 quota_exceeded, -2636). Voiced through CASE118. CASE119-120 scripts ready (episodes_s2l.py), not voiced.
 > CASE118's ending was changed to the CASE110 "আরো নতুন চোর" line (same voice) so the series doesn't promise a missing case. Last post: CASE118 on 2027-03-12 11:00.
+| CASE80 | 2027-02-21 11:00 +06 | 620931a5-176c-4d34-b6dc-291db1559619 | rev 09fff9ba-47b564ed-ecdd9bfc | IG+TT scheduled | YT pub 40e23ccf-24ff-47cb-ae14-111cf9301206 pending |
+| CASE81 | 2027-02-21 19:00 +06 | 774d5553-87d9-441c-95ab-facb3979cb8a | rev 5b24a28d-7556bb53-bdd32e86 | IG+TT scheduled | YT pub f8d20623-af42-4508-9fc8-745a36a0002e pending |
+| CASE82 | 2027-02-22 11:00 +06 | 4460f8ee-f0d6-4868-8fcf-4813895c352c | rev 3f19e8c5-95c4f813-fa728f2a | IG+TT scheduled | YT pub da920dd6-32f2-492c-9bce-55274ff2749d pending |
+| CASE83 | 2027-02-22 19:00 +06 | cff44857-7fb1-49e7-9cf0-af04b392f221 | rev 795fcd05-a7527704-ba2ad4fa | IG+TT scheduled | YT pub 3a4b4b82-8fbc-4491-876e-5c06c11c2731 pending |
+| CASE84 | 2027-02-23 11:00 +06 | 0c83a7c0-f9a3-45ff-ae36-9a9ed2a1c86d | rev 5b2b41d0-642047f6-81f745e3 | IG+TT scheduled | YT pub a70eab14-ee5a-48df-91b4-d74a30958a36 pending |
+| CASE85 | 2027-02-23 19:00 +06 | c79dafed-df66-4636-945b-b6047802eefd | rev 06386e92-5ee415f2-8f847a59 | IG+TT scheduled | YT pub f9fe235a-e7f8-4e7d-a6bf-a735711bf5ac pending |
+| CASE86 | 2027-02-24 11:00 +06 | f0f31319-37ac-414c-bc7c-23c45a3f8935 | rev 330bff58-6ab49b2c-ee16f34c | IG+TT scheduled | YT pub 0b8b508f-4e92-4f6e-aeae-013d69cc0c0b pending |
+| CASE87 | 2027-02-24 19:00 +06 | 3b00626b-9ef8-4cc3-90fe-26ac3c6db132 | rev 7c15cd87-8198a5bb-eae5bdbc | IG+TT scheduled | YT pub 00fc19b8-1cd5-4860-82f0-3cb4fe6b589f pending |
+| CASE88 | 2027-02-25 11:00 +06 | 483fc0af-4bdc-4af5-bb67-008b9c74bc20 | rev 78b5f7d4-9399cbd5-fbaab7f6 | IG+TT scheduled | YT pub afadc459-ec9c-427d-adb5-7608f906616f pending |
+| CASE89 | 2027-02-25 19:00 +06 | d95baf0b-a72f-4bed-b30b-24917c7a6846 | rev 1911295d-ce05033c-ea77894a | IG+TT scheduled | YT pub 5db10e89-bb36-44d6-969f-0010622a6828 pending |
+| CASE90 | 2027-02-26 11:00 +06 | d3820d42-3e4c-4f41-a369-b1d6136abe28 | rev 0ea15cf8-51952811-da8ce047 | IG+TT scheduled (caption next fixed: নড়বড়ে টাওয়ার) | YT pub 3aea9daa-2390-4e43-a026-17a17b999005 pending |
+| CASE91 | 2027-02-26 19:00 +06 | 18826e46-1f60-4549-83fe-705a2dcb276f | rev 57ea8850-77d22709-7f707365 | IG+TT scheduled | YT pub 8b62acb1-b6cc-4e9b-9e11-9ac34950a689 pending |
