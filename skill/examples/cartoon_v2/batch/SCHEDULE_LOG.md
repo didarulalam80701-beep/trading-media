@@ -151,3 +151,13 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | CASE98 | 2027-03-02 11:00 +06 | 2bfd032f-32fe-42eb-a118-ed0209ff0c5f | rev 560f42e9-563575d5-9638039d | IG+TT scheduled | YT pub 7a63ab7d-474e-4cc1-8ce9-6cd04dfb58ef pending |
 | CASE99 | 2027-03-02 19:00 +06 | 38bb2157-2b96-4b2a-9f9a-27e9d348b2c6 | rev 1f959da2-508193fd-d90ef137 | IG+TT scheduled | YT pub c002baf6-126b-4419-b6f0-b7cdabfc3a9c pending |
 | CASE100 | 2027-03-03 11:00 +06 | 6224ebe5-b448-4395-b142-d0737c2acb5f | rev 61bfb63d-65863ee5-ee6e1290 | IG+TT scheduled | YT pub b63fe6d9-95fa-4df8-a3d3-aa3533c7b4ad pending |
+| CASE101 | 2027-03-03 19:00 +06 | 7476a9d5-b4be-4fb9-bd31-34db16900ac8 | rev 2a4d8471-d42f926b-db60dbad | IG+TT scheduled | YT pub 9c139f0c-9aee-42cb-89aa-6e51b51c8284 pending |
+| CASE102 | 2027-03-04 11:00 +06 | bb3efbd1-d553-487b-abfb-fc041aac44e2 | rev 075b5a2f-5480ac51-b2939080 | IG+TT scheduled | YT pub df117fff-3c2d-4dce-a1f4-59d3b865a310 pending |
+| CASE103 | 2027-03-04 19:00 +06 | dd7c082e-d7d6-40f4-9a6b-09b86644ed97 | rev 8e7d0f24-d5b27b0d-f5ac61ce | IG+TT scheduled | YT pub 789420f2-0a67-426a-a603-3afeb51f15a2 pending |
+| CASE104 | 2027-03-05 11:00 +06 | 5bb446cf-71fb-4351-afec-be28d21fff61 | rev 02cbc611-18263394-5b586b5c | IG+TT scheduled | YT pub 1b1d56f8-8efc-43a0-8df6-af16e642c378 pending |
+| CASE105 | 2027-03-05 19:00 +06 | 9d0c5bbf-f980-45af-b3a2-aabe96ef7dd9 | rev 23f3dfe7-69792812-6fd470b1 | IG+TT scheduled | YT pub dde52fae-fbc7-4bce-9593-308d7629a419 pending |
+| CASE106 | 2027-03-06 11:00 +06 | 78bb4539-2017-4069-bf9d-32b3c5e63e05 | rev 48935d94-5a2a0929-c28d314b | IG+TT scheduled | YT pub 7a33bd4a-9d5a-4afc-8f78-3e6f5a13ddb5 pending |
+| CASE107 | 2027-03-06 19:00 +06 | ea5e4dc8-4415-44a0-8042-bc3830d88e81 | rev 5b1ea265-a9eab720-eae98fbb | IG+TT scheduled | YT pub c07b8087-4135-4e2e-b9c6-4450334ea29e pending |
+| CASE108 | 2027-03-07 11:00 +06 | 4f9bd79e-e902-4bf0-8bbe-837081deb54e | rev 649841e3-a1c33543-cf7cda3c | IG+TT scheduled | YT pub dd694b09-b1dc-4447-ace8-aaf45eba834e pending |
+| CASE109 | 2027-03-07 19:00 +06 | cd70ac00-f11c-497a-afbc-f1fa60a0db75 | rev 027f6cd5-8685c76d-ba28e0cb | IG+TT scheduled | YT pub 7ec59fe2-e2bd-4e7a-bfa5-a7dcc3e48414 pending |
+| CASE110 | 2027-03-08 11:00 +06 | 3c89bb04-d412-4f46-8a13-b682c25d36fb | rev 7ae811a4-abfe9f8b-cac5443e | IG+TT scheduled | YT pub e056839e-311d-429f-b817-35d4213587a8 pending |
