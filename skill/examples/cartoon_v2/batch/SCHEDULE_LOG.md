@@ -169,3 +169,10 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | CASE116 | 2027-03-11 11:00 +06 | 0a014199-85f5-496b-bf4a-648797635723 | rev 47ddc6bd-6ae4124d-9c86be49 | IG+TT scheduled | YT pub c493646d-f1f9-4041-94fb-e09e972f5961 pending |
 | CASE117 | 2027-03-11 19:00 +06 | b6064a0b-5a35-422e-be71-7e522a5833b1 | rev 5b5f754b-7ee05fa2-d7fdf5a9 | IG+TT scheduled | YT pub 1acc70d9-68a8-46f3-91a5-69ec76525212 pending |
 | CASE118 | 2027-03-12 11:00 +06 | 35f4c67c-5cec-4ed4-9474-7e1c09a1c6e3 | rev 22b050a7-26267361-f47372ff | IG+TT scheduled | YT pub 98a58dd3-9764-4253-a5a5-fb3d8a4f122d pending |
+- 2026-12-30: vidIQ free-plan TikTok limitReached on DAY4. TikTok destinations re-scheduled with allowDeferral true (auto-retry when limit lifts). Progress in tt_defer_done.txt (last converted).
+
+## TikTok allowDeferral conversion — DONE (2026-12-30 08:20 UTC)
+- All 145 TikTok pubs DAY4..CASE118 re-drafted with allowDeferral true and re-scheduled at the exact same slots (11:00 = 05:00Z, 19:00 = 13:00Z Dhaka). IG scheduled + YT draft untouched.
+- Reason: vidIQ free plan TikTok "limitReached"; with deferral vidIQ auto-retries instead of failing. Posts may go out late on TikTok until the limit frees; a vidIQ upgrade removes this.
+- CASE102: first draft_update returned temporarilyUnavailable (old slot removed, none saved); retried at once -> scheduled 2027-03-04 05:00Z OK.
+- 2027-02-02 13:00Z "too_close" pacing warning came only from the never-publish test draft e584a8f5; ignored.
