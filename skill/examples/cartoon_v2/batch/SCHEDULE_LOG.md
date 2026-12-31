@@ -176,3 +176,15 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 - Reason: vidIQ free plan TikTok "limitReached"; with deferral vidIQ auto-retries instead of failing. Posts may go out late on TikTok until the limit frees; a vidIQ upgrade removes this.
 - CASE102: first draft_update returned temporarilyUnavailable (old slot removed, none saved); retried at once -> scheduled 2027-03-04 05:00Z OK.
 - 2027-02-02 13:00Z "too_close" pacing warning came only from the never-publish test draft e584a8f5; ignored.
+
+## Performance note 2026-12-31 11:42Z (vidIQ analytics, lifetime)
+| Ep | IG views / likes / avg watch % | TikTok views / likes |
+|---|---|---|
+| DAY1 FOMO | 175 / 6 / 27% (1 save) | 74 / 4 (2 comments) |
+| DAY2 Leverage | 7 / 1 / 43% | 170 / 14 |
+| DAY3 Revenge | 3 / 1 / 10% | 15 / 1 |
+| DAY4 Signal | 134 / 5 / 24% | 34 / 3 (TikTok posted ~14h late, free-plan limit) |
+| DAY5 Overtrade | 185 / 4 / 30% | 40 / 2 (posted ~2h late) |
+| DAY6 Stop loss | 97 / 1 / 19% (6h old) | 16 / 1 (6h old) |
+- IG skip rate 25-45%, avg watch 9-15 s of ~50 s: the hook holds, the middle loses people. TikTok reach has been low since Dec 21 (old candle video 18.3K); owner asked to check TikTok Account status.
+- YouTube stats skipped this run (vidIQ daily credits low).
