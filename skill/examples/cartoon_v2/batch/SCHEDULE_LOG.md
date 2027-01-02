@@ -188,3 +188,8 @@ NOTE: vidIQ free plan = 3 YouTube uploads/day (resets 08:00Z). YouTube schedulin
 | DAY6 Stop loss | 97 / 1 / 19% (6h old) | 16 / 1 (6h old) |
 - IG skip rate 25-45%, avg watch 9-15 s of ~50 s: the hook holds, the middle loses people. TikTok reach has been low since Dec 21 (old candle video 18.3K); owner asked to check TikTok Account status.
 - YouTube stats skipped this run (vidIQ daily credits low).
+
+## YouTube fix 2027-01-02
+- The one-time YouTube quota task (trig_011KbZo1VuKodWCvYViuwrcg) had fired only once (2026-12-29), so YouTube stopped after DAY9.
+- YouTube drafts need a future publishAt: draft_update YOUTUBE destination {containsSyntheticMedia false, publishAt <slot>Z}, then publish only that publicationId. It uploads now and goes public at the slot.
+- 05:12Z: DAY10 (public 05:30Z), DAY11 (slot 2027-01-02 13:00Z), DAY12 (slot 2027-01-03 05:00Z) uploaded. Progress file yt_done.txt. Daily task at 08:10Z uploads the next 3 (free plan 3/day, resets 08:00Z).
